@@ -7,9 +7,9 @@ import { users } from '@/server/db/schema/users';
 // Derived directly from the Drizzle schema — updates automatically when the schema changes
 export type User = InferSelectModel<typeof users>;
 
-// Form schema for profile editing — validates input at the form boundary
+// Form schema for profile editing — validates input at the form boundary.
+// The user id is not part of the payload; the server action uses the session.
 export const updateUserFormSchema = z.object({
-  id: z.string(),
   display_name: z
     .string()
     .min(2, { message: 'Display name must be at least 2 characters.' }),

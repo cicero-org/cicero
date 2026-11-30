@@ -40,7 +40,6 @@ export const EditProfileDialog = ({ user }: { user: User }) => {
   const form = useForm<z.infer<typeof updateUserFormSchema>>({
     resolver: zodResolver(updateUserFormSchema),
     defaultValues: {
-      id: user.id,
       display_name: user.display_name || '',
       picture: user.picture || undefined,
       bio: user.bio || '',
@@ -62,7 +61,12 @@ export const EditProfileDialog = ({ user }: { user: User }) => {
       formData.append('picture', newProfileImageUrl);
     }
 
-    await updateUserProfile(formData);
+    const result = await updateUserProfile(formData);
+    if (result.error) {
+      form.setError('root', { message: result.error });
+      return;
+    }
+
     setOpen(false);
     router.refresh();
   }
@@ -139,6 +143,12 @@ export const EditProfileDialog = ({ user }: { user: User }) => {
                     </FormItem>
                   )}
                 />
+
+                {form.formState.errors.root?.message ? (
+                  <p className="text-destructive text-sm font-medium">
+                    {form.formState.errors.root.message}
+                  </p>
+                ) : null}
 
                 <div className="flex justify-between gap-1">
                   <Button
