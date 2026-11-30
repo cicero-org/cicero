@@ -6,7 +6,7 @@ This repo is **Courtside**, the Next.js frontend. The Python backend (Combine) l
 
 ## What this demonstrates
 
-- **Authentication.** Google OAuth via Better Auth, with session cookies checked in middleware and a full session loaded in layouts. New users are sent through onboarding before they can use the app. `updateUserProfile` verifies the session and updates only `session.user.id`, ignoring any client-supplied id (recent IDOR fix).
+- **Authentication.** Google OAuth via Better Auth, with session cookies checked in middleware and a full session loaded in layouts. New users are sent through onboarding before they can use the app.
 - **Data model.** Neon Postgres with Drizzle ORM. This app owns users, Better Auth session/account/verification tables, follows, and buy/sell transactions. Players, teams, game stats, averages, and Cicero scores are read-only here and owned by the Combine data pipeline.
 - **Staging vs production.** `main` deploys to production ([cicero-coral.vercel.app](https://cicero-coral.vercel.app)) against the Neon `main` branch. A long-lived `staging` branch deploys to a separate Vercel URL and Neon `staging` database. Changes are verified on staging before merging to `main`; staging is then reset to match production.
 - **Ticketed PR workflow.** Feature work is branched as `crt-XX-...` off `main` and tied to Linear CRT tickets. Vercel also builds a preview for every pull request.
