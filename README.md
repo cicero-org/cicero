@@ -4,6 +4,14 @@ A pseudo NBA investment platform where users invest in players rated by a **PR S
 
 This repo is **Courtside**, the Next.js frontend. The Python backend (Combine) lives in [cicero-scripts](../nba-python/cicero/cicero-scripts).
 
+## What this demonstrates
+
+- **Authentication.** Google OAuth via Better Auth, with session cookies checked in middleware and a full session loaded in layouts. New users are sent through onboarding before they can use the app.
+- **Data model.** Neon Postgres with Drizzle ORM. This app owns users, Better Auth session/account/verification tables, follows, and buy/sell transactions. Players, teams, game stats, averages, and Cicero scores are read-only here and owned by the Combine data pipeline.
+- **Staging vs production.** `main` deploys to production ([cicero-coral.vercel.app](https://cicero-coral.vercel.app)) against the Neon `main` branch. A long-lived `staging` branch deploys to a separate Vercel URL and Neon `staging` database. Changes are verified on staging before merging to `main`; staging is then reset to match production.
+- **Ticketed PR workflow.** Feature work is branched as `crt-XX-...` off `main` and tied to Linear CRT tickets. Vercel also builds a preview for every pull request.
+- **Data fetching.** Most reads happen in Server Components. TanStack Query is wired up for client-side data that needs to stay fresh or refetch after user actions.
+
 ---
 
 ## Tech Stack
@@ -115,11 +123,13 @@ middleware.ts     # Auth + onboarding redirect logic
 
 1. User clicks "Sign in with Google" → Better Auth initiates OAuth flow
 2. Google redirects back → Better Auth creates `users` row with `onboarding_status=false`
-3. Middleware checks session + onboarding status:
-   - No session → redirect to `/login`
-   - Session but not onboarded → redirect to `/onboarding`
-   - Onboarded → allow access to protected routes
-4. Onboarding form POSTs to `/api/users/complete-onboarding` → flips `onboarding_status=true`
+3. Middleware checks the session cookie only:
+   - No session cookie → redirect to `/login`
+   - Session cookie present → continue
+4. Layouts load the full session and handle the onboarding redirect:
+   - `(main)` layout: no session → `/login`; session but not onboarded → `/onboarding`
+   - Onboarding layout: already onboarded → `/dashboard`
+5. Onboarding form POSTs to `/api/users/complete-onboarding` → flips `onboarding_status=true`
 
 ## Environments
 
