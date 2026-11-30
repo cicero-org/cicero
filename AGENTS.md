@@ -18,11 +18,24 @@ This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scr
 
 - `npm run dev` — start dev server (Turbopack)
 - `npm run build` — production build
+- `npm test` — Vitest (`vitest run`)
 - `npm run generate` — `drizzle-kit generate` (create migration from schema diff)
-- `npm run db:push` — `drizzle-kit push` (apply schema directly, dev only)
+- `npm run db:push` — `drizzle-kit push` (dev Neon branch only; never Neon `main`)
 - `npm run studio` — Drizzle Studio
 - `npx tsc --noEmit` — typecheck
 - `npm run lint` — ESLint
+
+## Verify before finishing
+
+A change is not done until these pass locally and CI is green on the PR:
+
+```bash
+npm ci
+npm run lint
+npx tsc --noEmit
+npm test
+DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
+```
 
 ## Auth model
 
@@ -38,6 +51,7 @@ This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scr
 - `users.id` is `text` (Better Auth uses string IDs, not uuid).
 - Use snake_case column names. JS field names mostly mirror them (mix of snake_case and a few camelCase for Better Auth-required fields like `emailVerified`, `createdAt`, `updatedAt`).
 - All DB access goes through `db` from `@/server/db`.
+- Schema changes: run `npm run generate` and commit the new migration. Never edit committed `server/db/drizzle/*.sql`. Do not run `db:push` or migrate against Neon `main` without an explicit ask.
 
 ## Code conventions
 
@@ -74,7 +88,9 @@ This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scr
 
 ## Testing
 
-- No tests currently. When implementing logic that has clear inputs/outputs and is worth protecting (utility functions, validation rules, score calculations), flag it as a candidate for a Vitest unit test. Don't write component tests.
+- Vitest. Test files are `*.test.ts`. `npm test` runs `vitest run`.
+- Add or update tests when changing authorization, validation, or price/score logic.
+- Do not write component tests unless the ticket asks.
 
 ## Out-of-scope findings
 
@@ -86,39 +102,43 @@ This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scr
 
 ## Don't touch
 
-- **`.env.local`** — do not read or write this file. If env vars need to change, tell the user what to add/remove; they edit it themselves.
-- **`server/db/drizzle/*.sql` migration files after they're committed** — generate new migrations instead of editing old ones.
+- **`.env.local`** — do not read or write this file, and do not commit secrets, `.env`, or credentials. If env vars need to change, tell the user the name and environment; they edit values themselves.
+- **Production database** — do not point tools, `DRIZZLE_DATABASE_URL`, or scripts at Neon `main`.
+- **`server/db/drizzle/*.sql`** — never edit committed migrations. Generate a new one with `npm run generate`.
 - **`package-lock.json`** — let `npm install` manage it.
 
 ## Things to ask before doing
 
-- Schema migrations against the live Neon DB (`db:push` on `main` branch).
+- Any write to Neon `main` (`db:push`, migrate, or other).
 - Deleting or truncating user/auth tables.
-- Rotating any secret in `.env.local`.
-- `git push`, force-push, branch deletion.
+- Rotating secrets.
+- Pushes to shared branches (`main`, `staging`), force-push, or branch deletion.
 - Installing new top-level dependencies.
 
 ## Environments
 
-| Environment | Branch | Vercel URL | Neon DB branch |
+| Environment | Branch | URL | Neon DB branch |
 |---|---|---|---|
-| Local | — | `http://localhost:3000` | `main` (production DB) |
-| Staging | `staging` | `cicero-git-staging-noel-alfaros-projects.vercel.app` | `staging` (Neon branch) |
-| Production | `main` | `cicero-coral.vercel.app` | `main` |
+| Local / cloud agents | feature branch | `http://localhost:3000` | `dev` (never `main`) |
+| PR preview | PR branch | Vercel preview URL | per-PR Neon branch from the Neon–Vercel integration |
+| Staging / demo (optional, signed-in QA) | `staging` | `https://cicero-git-staging-noel-alfaros-projects.vercel.app` | `staging` |
+| Production | `main` | `https://cicero-coral.vercel.app` | `main` |
 
-**Vercel env vars per environment:**
-- `BETTER_AUTH_URL` — must match the environment's URL (different per env)
-- `DRIZZLE_DATABASE_URL` — staging uses the Neon `staging` branch connection string, production uses `main`
-- All other vars (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BETTER_AUTH_SECRET`, `UPLOADTHING_TOKEN`) — same value across all environments
+**Env vars:**
+- Never point `DRIZZLE_DATABASE_URL` at production Neon `main`. Local and cloud agents use the Neon `dev` branch.
+- Production secrets live only on the Vercel production target.
+- Previews and staging use a dev Google OAuth client, a unique `BETTER_AUTH_SECRET`, and dev Uploadthing creds.
+- `BETTER_AUTH_URL` matches its environment.
+- `trustedOrigins` in `lib/auth.ts`: production, localhost, and the staging/demo origin only. Never `https://*.vercel.app`.
 
-**Google OAuth:** Both production and staging callback URLs must be registered as authorized redirect URIs. Adding a new environment requires registering its callback URL in the Google Console and adding it to `trustedOrigins` in `lib/auth.ts`.
+**Google OAuth:** Production and staging/demo callback URLs must be registered as authorized redirect URIs. A new fixed environment needs its callback URL in the Google Console and in `trustedOrigins`. Preview URLs are not added as wildcard origins.
 
-## Branching and staging workflow
+## Branching
 
 **Branches:**
-- `main` — production. Always stable. PRs merge here after staging validation.
-- `staging` — permanent beta/testing environment. Never deleted. Mirrors main between releases. **Never merges into main** — it is a testing target only, not a development base.
+- `main` — production.
 - `crt-XX-short-description` — feature branches. Always branched off the latest `main`.
+- `staging` — optional signed-in demo target. Never a development base. Never merge `staging` into `main`.
 
 **Starting a new ticket:**
 ```bash
@@ -126,26 +146,11 @@ git checkout main && git pull
 git checkout -b crt-XX-short-description
 ```
 
-**Before merging a PR to main — test on staging:**
-```bash
-git checkout staging
-git pull
-git merge crt-XX-short-description
-git push
-# test on the staging Vercel URL
-# once verified, check the staging AC box in the PR and merge PR → main
-```
-
-**After merging to main — reset staging:**
-```bash
-git checkout staging
-git fetch origin
-git reset --hard origin/main
-git push --force
-```
-
-**PR acceptance criteria must include:**
-- [ ] Tested and verified on the staging Vercel deployment (not just localhost)
+**Pull requests:**
+- Agents open PRs against `main` and never merge, approve, or force-push `main` or `staging`.
+- Put `Closes CRT-XX` in the PR body and fill `.github/pull_request_template.md`.
+- Noel reviews and merges when the `CI` check is green.
+- There is no merge-to-staging gate. Do not `git reset --hard` or force-push `staging`. If `staging` is kept for demos, update it by fast-forwarding or merging `main`.
 
 ## Commit style
 
@@ -166,7 +171,7 @@ Relevant pages:
 
 ## External tools
 
-When available in the session, prefer connected Notion, Linear, Neon, GitHub, and Vercel tools for docs, tickets, DB inspection, PRs, and deployments. Ask before destructive database queries, pushes, or merges.
+When available in the session, prefer connected Notion, Linear, Neon, GitHub, and Vercel tools for docs, tickets, DB inspection, PRs, and deployments. Ask before destructive database queries, pushes to shared branches, or merges.
 
 ## Useful context
 

@@ -1,14 +1,16 @@
 ---
-description: Official main / staging / feature-branch workflow for Courtside
+description: Official main / feature-branch workflow for Courtside
 alwaysApply: true
 ---
 
-# Branching and staging
+# Branching
 
-- Branch off latest `main` as `crt-XX-short-description`. Never develop on `staging`.
-- `main` = production. `staging` = live pre-prod test target only (never merge staging → main).
-- Before merging a PR to `main`: merge the feature branch into `staging`, push, verify on the staging Vercel URL, then merge the PR to `main`.
-- After merge to `main`: reset `staging` to `origin/main` (force-push staging is expected).
-- Every PR must include AC: tested on staging Vercel (not localhost only).
+- `main` is production. Branch off latest `main` as `crt-XX-short-description`.
+- Never develop on `staging` or branch from it. Never merge `staging` into `main`.
+- Agents open PRs and never merge, approve, or force-push `main` or `staging`.
+- Put `Closes CRT-XX` in the PR body and fill `.github/pull_request_template.md`.
+- Noel reviews and merges when the `CI` check is green.
+- No merge-to-staging gate. Do not `git reset --hard` or force-push `staging`. If `staging` is kept for demos, update it by fast-forwarding or merging `main`.
+- Not done until CI is green. Before finishing, run `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm test`, and `DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build`.
 
-Full commands and env table: see `AGENTS.md`.
+Full env table, schema rules, and ask-first list: see `AGENTS.md`.

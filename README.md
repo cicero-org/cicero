@@ -46,29 +46,19 @@ npm install
 
 **2. Set up environment variables**
 
-Copy the example below into `.env.local` and fill in your values:
+Copy `.env.example` to `.env.local` and fill in your values. `.env.example` lists names only.
+
+Point `DRIZZLE_DATABASE_URL` at the Neon `dev` branch. Never use the production Neon `main` branch for local or agent work. `BETTER_AUTH_URL` for local dev is `http://localhost:3000`.
+
+**3. Database schema**
+
+Schema changes are new Drizzle migrations:
 
 ```bash
-# Better Auth
-BETTER_AUTH_SECRET=
-BETTER_AUTH_URL=http://localhost:3000
-
-# Google OAuth
-GOOGLE_CLIENT_ID=
-GOOGLE_CLIENT_SECRET=
-
-# Database
-DRIZZLE_DATABASE_URL=
-
-# Uploadthing
-UPLOADTHING_TOKEN=
+npm run generate
 ```
 
-**3. Push the database schema**
-
-```bash
-npm run db:push
-```
+Do not edit committed files in `server/db/drizzle/*.sql`. Do not run `db:push` or migrations against Neon `main` unless that was explicitly requested. A person setting up an empty Neon `dev` branch can apply the schema to that dev branch only.
 
 **4. Start the dev server**
 
@@ -87,8 +77,9 @@ App runs at `http://localhost:3000`.
 | `npm run dev` | Start dev server with Turbopack |
 | `npm run build` | Production build |
 | `npm run lint` | Run ESLint |
-| `npm run generate` | Generate Drizzle migration files |
-| `npm run db:push` | Push schema changes directly to DB |
+| `npm test` | Run Vitest (`*.test.ts`) |
+| `npm run generate` | Generate a new Drizzle migration |
+| `npm run db:push` | Push schema to the Neon `dev` branch only |
 | `npm run studio` | Open Drizzle Studio (DB browser) |
 | `npm run seed` | Seed the database |
 
@@ -125,18 +116,21 @@ middleware.ts     # Auth + onboarding redirect logic
 
 | Environment | Branch | URL | Neon DB |
 |---|---|---|---|
-| Local | — | `http://localhost:3000` | `main` branch |
-| Staging | `staging` | `cicero-git-staging-noel-alfaros-projects.vercel.app` | `staging` branch |
-| Production | `main` | `cicero-coral.vercel.app` | `main` branch |
+| Local / cloud agents | feature branch | `http://localhost:3000` | `dev` (never `main`) |
+| PR preview | PR branch | Vercel preview URL | per-PR Neon branch (Neon–Vercel integration) |
+| Staging / demo (optional, signed-in QA) | `staging` | `https://cicero-git-staging-noel-alfaros-projects.vercel.app` | `staging` |
+| Production | `main` | `https://cicero-coral.vercel.app` | `main` |
 
-`BETTER_AUTH_URL` and `DRIZZLE_DATABASE_URL` differ per environment. All other env vars are shared.
+Never point `DRIZZLE_DATABASE_URL` at production Neon `main`. Production secrets live only on the Vercel production target. Previews and staging use a dev Google OAuth client, a unique `BETTER_AUTH_SECRET`, and dev Uploadthing creds. `BETTER_AUTH_URL` matches its environment.
 
-## Branching and staging workflow
+`trustedOrigins` in `lib/auth.ts` lists production, localhost, and the staging/demo origin only. Do not add `https://*.vercel.app`.
 
-**Branches:**
-- `main` — production, always stable
-- `staging` — permanent beta environment for live testing, never merges into main
-- `crt-XX-short-description` — feature branches, always off latest `main`
+## Branching
+
+- `main` is production. Branch off latest `main` as `crt-XX-short-description`.
+- Never develop on `staging` or branch from it. Never merge `staging` into `main`.
+- Open a PR against `main`, put `Closes CRT-XX` in the body, and fill the PR template. Noel reviews and merges when CI is green.
+- There is no merge-to-staging gate. If `staging` is kept for demos, update it by fast-forwarding or merging `main`.
 
 **Starting a ticket:**
 ```bash
@@ -144,20 +138,13 @@ git checkout main && git pull
 git checkout -b crt-XX-short-description
 ```
 
-**Before merging a PR — test on staging:**
+**Before finishing:**
 ```bash
-git checkout staging && git pull
-git merge crt-XX-short-description
-git push                          # triggers Vercel staging deploy
-# verify on staging URL, check the AC box, then merge PR → main
-```
-
-**After merging to main — reset staging:**
-```bash
-git checkout staging
-git fetch origin
-git reset --hard origin/main
-git push --force                  # staging mirrors main again
+npm ci
+npm run lint
+npx tsc --noEmit
+npm test
+DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 ```
 
 ---

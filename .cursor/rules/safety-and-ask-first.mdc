@@ -7,16 +7,17 @@ alwaysApply: true
 
 ## Don't touch
 
-- `.env.local` — never read or write. Tell the user what env vars to change.
-- Committed `server/db/drizzle/*.sql` migrations — generate new ones instead.
+- `.env.local` — never read or write. Do not commit secrets, `.env`, or credentials. Tell the user which env var names to change.
+- Do not point tools or `DRIZZLE_DATABASE_URL` at the production Neon `main` database.
+- Committed `server/db/drizzle/*.sql` migrations — generate a new one with `npm run generate`.
 - `package-lock.json` — let `npm install` manage it.
 
 ## Ask before
 
-- `db:push` / schema changes against live Neon (especially `main`)
+- Any write to Neon `main` (`db:push`, migrate, or other)
 - Deleting or truncating user/auth tables
 - Rotating secrets
-- `git push`, force-push, branch deletion
+- Pushes to shared branches (`main`, `staging`), force-push, branch deletion
 - Installing new top-level dependencies
 
 Full constitution: see `AGENTS.md`.
