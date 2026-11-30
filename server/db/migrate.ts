@@ -4,4 +4,4 @@ import { migrate } from 'drizzle-orm/neon-http/migrator';
 import { db } from '@/server/db';
 
 // This will run migrations on the database, skipping the ones already applied
-await migrate(db, { migrationsFolder: './drizzle' });
+await migrate(db, { migrationsFolder: './server/db/drizzle' });
