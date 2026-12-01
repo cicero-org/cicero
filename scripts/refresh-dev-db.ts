@@ -48,11 +48,48 @@ The target host must be ${DEV_ENDPOINT_ID} on neon.tech (pooled or direct),
 or --target-host=<hostname> must match it. Prints the target host.
 Does not connect unless --yes is passed.`;
 
+export type ForeignKeyColumn = {
+  column: string;
+  referencesColumn: string;
+  nullable: boolean;
+};
+
 export type ForeignKey = {
   table: string;
   references: string;
   constraint: string;
+  columns?: readonly ForeignKeyColumn[];
 };
+
+export type ForeignKeyCatalogRow = {
+  table: string;
+  references: string;
+  constraint: string;
+  column: string;
+  referencesColumn: string;
+  nullable: boolean;
+};
+
+export type LoadedParentKeys = ReadonlyMap<
+  string,
+  ReadonlyMap<string, ReadonlySet<string>>
+>;
+
+export type OrphanSkip = {
+  parent: string;
+  ids: string[];
+};
+
+export type OrphanFilterResult = {
+  kept: unknown[][];
+  skipped: number;
+  missing: OrphanSkip[];
+};
+
+export const ORPHAN_ID_EXAMPLE_LIMIT = 5;
+
+export const ORPHAN_PRODUCTION_NOTE =
+  'Production has orphan rows worth investigating in cicero-scripts.';
 
 export type ColumnPlanInput = {
   name: string;
@@ -103,15 +140,27 @@ const FOREIGN_KEY_SQL = `
 SELECT
   src.relname AS table_name,
   tgt.relname AS references_table,
-  con.conname AS constraint_name
+  con.conname AS constraint_name,
+  src_att.attname AS column_name,
+  tgt_att.attname AS references_column,
+  NOT src_att.attnotnull AS nullable
 FROM pg_constraint con
 JOIN pg_class src ON src.oid = con.conrelid
 JOIN pg_namespace src_ns ON src_ns.oid = src.relnamespace
 JOIN pg_class tgt ON tgt.oid = con.confrelid
 JOIN pg_namespace tgt_ns ON tgt_ns.oid = tgt.relnamespace
+CROSS JOIN LATERAL unnest(con.conkey, con.confkey)
+  WITH ORDINALITY AS cols(src_attnum, tgt_attnum, ord)
+JOIN pg_attribute src_att
+  ON src_att.attrelid = src.oid
+ AND src_att.attnum = cols.src_attnum
+JOIN pg_attribute tgt_att
+  ON tgt_att.attrelid = tgt.oid
+ AND tgt_att.attnum = cols.tgt_attnum
 WHERE con.contype = 'f'
   AND src_ns.nspname = 'public'
   AND src.relname = ANY($1::text[])
+ORDER BY src.relname, con.conname, cols.ord
 `;
 
 const EXTERNAL_FK_SQL = `
@@ -496,6 +545,260 @@ export function assertCopyPlan(partition: PartitionResult): void {
   }
   if (partition.included.length === 0) {
     throw new Error('No reference tables left to copy');
+  }
+}
+
+export function groupForeignKeyRows(
+  rows: readonly ForeignKeyCatalogRow[],
+): ForeignKey[] {
+  const grouped = new Map<
+    string,
+    ForeignKey & { columns: ForeignKeyColumn[] }
+  >();
+  for (const row of rows) {
+    const id = `${row.table}:${row.constraint}:${row.references}`;
+    let key = grouped.get(id);
+    if (!key) {
+      key = {
+        table: row.table,
+        references: row.references,
+        constraint: row.constraint,
+        columns: [],
+      };
+      grouped.set(id, key);
+    }
+    if (
+      key.columns.some(
+        (column) =>
+          column.column === row.column &&
+          column.referencesColumn === row.referencesColumn,
+      )
+    ) {
+      continue;
+    }
+    key.columns.push({
+      column: row.column,
+      referencesColumn: row.referencesColumn,
+      nullable: row.nullable,
+    });
+  }
+  return [...grouped.values()];
+}
+
+function columnIndex(
+  columns: readonly { name: string }[],
+  name: string,
+): number {
+  const index = columns.findIndex((column) => column.name === name);
+  if (index < 0) {
+    throw new Error(`Copied rows are missing foreign key column ${name}`);
+  }
+  return index;
+}
+
+function isNullForeignKeyValue(value: unknown): boolean {
+  return value === null || value === undefined;
+}
+
+function foreignKeyText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) {
+      throw new Error('Foreign key value has an unsupported type');
+    }
+    return String(value);
+  }
+  if (typeof value === 'bigint') return value.toString();
+  throw new Error('Foreign key value has an unsupported type');
+}
+
+function addOrphanExample(
+  missing: Map<string, string[]>,
+  parent: string,
+  id: string,
+): void {
+  let ids = missing.get(parent);
+  if (!ids) {
+    ids = [];
+    missing.set(parent, ids);
+  }
+  if (ids.length >= ORPHAN_ID_EXAMPLE_LIMIT) return;
+  if (ids.includes(id)) return;
+  ids.push(id);
+}
+
+export function filterOrphanRows(
+  rows: readonly (readonly unknown[])[],
+  columns: readonly { name: string }[],
+  foreignKeys: readonly {
+    references: string;
+    columns: readonly ForeignKeyColumn[];
+  }[],
+  loadedParents: LoadedParentKeys,
+): OrphanFilterResult {
+  const checks = foreignKeys.map((key) => {
+    if (key.columns.length === 0) {
+      throw new Error(`Foreign key to ${key.references} is missing columns`);
+    }
+    return {
+      references: key.references,
+      columns: key.columns.map((column) => ({
+        ...column,
+        index: columnIndex(columns, column.column),
+      })),
+    };
+  });
+
+  const kept: unknown[][] = [];
+  let skipped = 0;
+  const missing = new Map<string, string[]>();
+
+  for (const row of rows) {
+    let orphan = false;
+    for (const key of checks) {
+      const values = key.columns.map((column) => ({
+        column,
+        value: row[column.index],
+      }));
+      // MATCH SIMPLE: a NULL foreign-key column is not an orphan. Nullable
+      // NULLs are copied. A NULL in a NOT NULL column is left for the insert
+      // so that constraint still rolls the transaction back.
+      if (values.some((item) => isNullForeignKeyValue(item.value))) continue;
+      if (!loadedParents.has(key.references)) {
+        throw new Error(
+          `Cannot filter references to ${key.references} before that table is loaded`,
+        );
+      }
+      for (const item of values) {
+        const id = foreignKeyText(item.value);
+        const parents = loadedParents
+          .get(key.references)
+          ?.get(item.column.referencesColumn);
+        if (!parents) {
+          throw new Error(
+            `No loaded keys for ${key.references}.${item.column.referencesColumn}`,
+          );
+        }
+        if (parents.has(id)) continue;
+        orphan = true;
+        addOrphanExample(missing, key.references, id);
+      }
+    }
+    if (orphan) {
+      skipped += 1;
+      continue;
+    }
+    kept.push([...row]);
+  }
+
+  return {
+    kept,
+    skipped,
+    missing: [...missing.entries()].map(([parent, ids]) => ({ parent, ids })),
+  };
+}
+
+export function rememberLoadedParentKeys(
+  loadedParents: Map<string, Map<string, Set<string>>>,
+  table: string,
+  columns: readonly { name: string }[],
+  rows: readonly (readonly unknown[])[],
+  referencedColumns: readonly string[],
+): void {
+  if (referencedColumns.length === 0) return;
+  let byColumn = loadedParents.get(table);
+  if (!byColumn) {
+    byColumn = new Map();
+    loadedParents.set(table, byColumn);
+  }
+  const idsByColumn = byColumn;
+  const positions = referencedColumns.map((name) => {
+    const index = columnIndex(columns, name);
+    let ids = idsByColumn.get(name);
+    if (!ids) {
+      ids = new Set();
+      idsByColumn.set(name, ids);
+    }
+    return { index, ids };
+  });
+  for (const row of rows) {
+    for (const position of positions) {
+      const value = row[position.index];
+      if (isNullForeignKeyValue(value)) continue;
+      position.ids.add(foreignKeyText(value));
+    }
+  }
+}
+
+export function formatTableLoadLine(
+  table: string,
+  loaded: number,
+  skipped: number,
+  missing: readonly OrphanSkip[],
+): string {
+  const counts = `${table}: loaded ${loaded}, skipped ${skipped} orphan rows`;
+  if (skipped === 0) return counts;
+  const parents = missing.map((entry) => entry.parent).join(', ') || 'unknown';
+  return `${counts} (missing ${parents})`;
+}
+
+export function formatMissingParentIds(
+  parent: string,
+  ids: readonly string[],
+): string {
+  return `Example missing ${parent} ids: ${ids.join(', ')}`;
+}
+
+export function referencedColumnsOf(
+  table: string,
+  foreignKeys: readonly ForeignKey[],
+  copiedTables: ReadonlySet<string>,
+): string[] {
+  const names: string[] = [];
+  for (const key of foreignKeys) {
+    if (key.references !== table || !copiedTables.has(key.table)) continue;
+    for (const column of key.columns ?? []) {
+      if (!names.includes(column.referencesColumn)) {
+        names.push(column.referencesColumn);
+      }
+    }
+  }
+  return names;
+}
+
+export function orphanKeysFor(
+  table: string,
+  foreignKeys: readonly ForeignKey[],
+  copiedTables: ReadonlySet<string>,
+): { references: string; columns: readonly ForeignKeyColumn[] }[] {
+  const keys: { references: string; columns: readonly ForeignKeyColumn[] }[] =
+    [];
+  for (const key of foreignKeys) {
+    if (key.table !== table || !copiedTables.has(key.references)) continue;
+    if (!key.columns?.length) {
+      throw new Error(
+        `Foreign key ${key.constraint} on ${table} is missing column metadata`,
+      );
+    }
+    keys.push({ references: key.references, columns: key.columns });
+  }
+  return keys;
+}
+
+function mergeOrphanSkips(
+  into: Map<string, string[]>,
+  extra: readonly OrphanSkip[],
+): void {
+  for (const entry of extra) {
+    let ids = into.get(entry.parent);
+    if (!ids) {
+      ids = [];
+      into.set(entry.parent, ids);
+    }
+    for (const id of entry.ids) {
+      if (ids.length >= ORPHAN_ID_EXAMPLE_LIMIT) break;
+      if (!ids.includes(id)) ids.push(id);
+    }
   }
 }
 
@@ -913,14 +1216,36 @@ async function copyTable(
   table: string,
   columns: readonly PlannedColumn[],
   key: readonly PlannedColumn[],
-): Promise<number> {
+  copy: {
+    foreignKeys: readonly ForeignKey[];
+    copiedTables: readonly string[];
+    loadedParents: Map<string, Map<string, Set<string>>>;
+  },
+): Promise<{ loaded: number; skipped: number; missing: OrphanSkip[] }> {
+  const copiedTables = new Set(copy.copiedTables);
+  const refs = orphanKeysFor(table, copy.foreignKeys, copiedTables);
+  const recordColumns = referencedColumnsOf(
+    table,
+    copy.foreignKeys,
+    copiedTables,
+  );
+  rememberLoadedParentKeys(
+    copy.loadedParents,
+    table,
+    columns,
+    [],
+    recordColumns,
+  );
+
   const size = batchSizeFor(columns.length + key.length);
   const useCtid =
     key.length === 0 ||
     key.some(
       (column) => !columns.some((planned) => planned.name === column.name),
     );
-  let inserted = 0;
+  let loaded = 0;
+  let skipped = 0;
+  const missing = new Map<string, string[]>();
   let cursor: string[] | null = null;
 
   for (;;) {
@@ -933,8 +1258,23 @@ async function copyTable(
     const fetched = await readSourceArrays(source, statement, params);
     if (fetched.length === 0) break;
     const dataRows = useCtid ? fetched.map((row) => row.slice(1)) : fetched;
-    await insertRows(target, 'public', table, columns, dataRows);
-    inserted += dataRows.length;
+    const filtered = filterOrphanRows(
+      dataRows,
+      columns,
+      refs,
+      copy.loadedParents,
+    );
+    await insertRows(target, 'public', table, columns, filtered.kept);
+    rememberLoadedParentKeys(
+      copy.loadedParents,
+      table,
+      columns,
+      filtered.kept,
+      recordColumns,
+    );
+    loaded += filtered.kept.length;
+    skipped += filtered.skipped;
+    mergeOrphanSkips(missing, filtered.missing);
     if (fetched.length < size) break;
     const last = fetched[fetched.length - 1] ?? [];
     const next = useCtid
@@ -950,7 +1290,11 @@ async function copyTable(
   }
 
   await resetSequences(target, 'public', table, columns);
-  return inserted;
+  return {
+    loaded,
+    skipped,
+    missing: [...missing.entries()].map(([parent, ids]) => ({ parent, ids })),
+  };
 }
 
 async function withTransaction<T>(
@@ -1078,6 +1422,19 @@ function logPlan(partition: PartitionResult): void {
   }
 }
 
+function mapForeignKeyCatalogRow(
+  row: Record<string, unknown>,
+): ForeignKeyCatalogRow {
+  return {
+    table: asString(row, 'table_name'),
+    references: asString(row, 'references_table'),
+    constraint: asString(row, 'constraint_name'),
+    column: asString(row, 'column_name'),
+    referencesColumn: asString(row, 'references_column'),
+    nullable: asBoolean(row.nullable),
+  };
+}
+
 async function loadForeignKeys(
   client: SqlClient,
   source: boolean,
@@ -1085,11 +1442,7 @@ async function loadForeignKeys(
   const rows = source
     ? await readSource(client, FOREIGN_KEY_SQL, [[...CANDIDATE_TABLES]])
     : await rowsOf(client, FOREIGN_KEY_SQL, [[...CANDIDATE_TABLES]]);
-  return rows.map((row) => ({
-    table: asString(row, 'table_name'),
-    references: asString(row, 'references_table'),
-    constraint: asString(row, 'constraint_name'),
-  }));
+  return groupForeignKeyRows(rows.map(mapForeignKeyCatalogRow));
 }
 
 async function copyReferenceData(
@@ -1157,6 +1510,20 @@ async function copyReferenceData(
   // CASCADE would also truncate transactions, which references players and
   // player_stats. Drop those foreign keys only when the referencing tables
   // are empty, truncate the copy set, then add the keys back before commit.
+  const copiedTables = new Set(partition.included);
+  for (const table of partition.included) {
+    const columns = plans.get(table) ?? [];
+    const refs = orphanKeysFor(table, foreignKeys, copiedTables);
+    const required = new Set([
+      ...referencedColumnsOf(table, foreignKeys, copiedTables),
+      ...refs.flatMap((key) => key.columns.map((column) => column.column)),
+    ]);
+    for (const name of required) {
+      if (!columns.some((column) => column.name === name)) {
+        throw new Error(`Copied rows are missing foreign key column ${name}`);
+      }
+    }
+  }
   let restored = 0;
   await withTransaction(source, 'read-only', () =>
     withTransaction(target, 'write', async () => {
@@ -1168,14 +1535,34 @@ async function copyReferenceData(
         partition.included,
       );
       await writeTarget(target, truncateSql(partition.included));
+      const loadedParents = new Map<string, Map<string, Set<string>>>();
+      let skippedOrphans = false;
       for (const table of partition.included) {
         const columns = plans.get(table);
         const key = keys.get(table);
         if (!columns || !key)
           throw new Error(`Missing column plan for ${table}`);
-        const inserted = await copyTable(source, target, table, columns, key);
-        console.log(`${table}: loaded ${inserted}`);
+        const copied = await copyTable(source, target, table, columns, key, {
+          foreignKeys,
+          copiedTables: partition.included,
+          loadedParents,
+        });
+        console.log(
+          formatTableLoadLine(
+            table,
+            copied.loaded,
+            copied.skipped,
+            copied.missing,
+          ),
+        );
+        if (copied.skipped === 0) continue;
+        skippedOrphans = true;
+        for (const entry of copied.missing) {
+          if (entry.ids.length === 0) continue;
+          console.log(formatMissingParentIds(entry.parent, entry.ids));
+        }
       }
+      if (skippedOrphans) console.log(ORPHAN_PRODUCTION_NOTE);
       await restoreForeignKeys(target, detached);
       restored = detached.length;
     }),
