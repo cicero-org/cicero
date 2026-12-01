@@ -12,6 +12,7 @@
     "seed": "tsx ./db/seed.ts",
     "generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
+    "db:refresh-dev": "tsx scripts/refresh-dev-db.ts",
     "studio": "drizzle-kit studio"
   },
   "dependencies": {
