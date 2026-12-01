@@ -10,19 +10,28 @@ import {
   ctidSelectSql,
   dropConstraintSql,
   evaluateRefreshGuards,
+  filterOrphanRows,
+  formatMissingParentIds,
+  formatTableLoadLine,
+  groupForeignKeyRows,
   hostOf,
   insertSql,
   isDevEndpointHost,
   keysetSelectSql,
+  ORPHAN_PRODUCTION_NOTE,
+  orphanKeysFor,
   parseArgs,
   partitionCopyTables,
   planColumns,
   quoteIdent,
   redact,
+  referencedColumnsOf,
+  rememberLoadedParentKeys,
   runCli,
   sameDatabaseHost,
   truncateSql,
   type ForeignKey,
+  type ForeignKeyColumn,
 } from './refresh-dev-db';
 
 const DEV_HOST = 'ep-polished-violet-a5z53va9.us-east-2.aws.neon.tech';
@@ -516,5 +525,415 @@ describe('copy SQL', () => {
       redact(`connect failed ${url(PROD_HOST)}`, [url(PROD_HOST)]),
     ).not.toContain('postgresql://');
     expect(() => quoteIdent('teams"; drop table users')).toThrow(/identifier/i);
+  });
+});
+
+const referenceColumns = {
+  playersTeam: {
+    column: 'TEAM_ID',
+    referencesColumn: 'TEAM_ID',
+    nullable: false,
+  },
+  statsPlayer: {
+    column: 'player_id',
+    referencesColumn: 'id',
+    nullable: false,
+  },
+  averagesPlayer: {
+    column: 'player_id',
+    referencesColumn: 'id',
+    nullable: true,
+  },
+  scoresPlayer: {
+    column: 'id',
+    referencesColumn: 'id',
+    nullable: false,
+  },
+} satisfies Record<string, ForeignKeyColumn>;
+
+function parentKeys(
+  entries: readonly (readonly [
+    string,
+    readonly (readonly [string, readonly string[]])[],
+  ])[],
+): Map<string, Map<string, Set<string>>> {
+  return new Map(
+    entries.map(([table, columns]) => [
+      table,
+      new Map(columns.map(([column, ids]) => [column, new Set(ids)])),
+    ]),
+  );
+}
+
+describe('orphan foreign key filtering', () => {
+  const copied = new Set([
+    'teams',
+    'players',
+    'player_stats',
+    'player_averages',
+    'cicero_scores',
+  ]);
+
+  it('builds column-level foreign keys from catalog rows', () => {
+    const grouped = groupForeignKeyRows([
+      {
+        table: 'players',
+        references: 'teams',
+        constraint: 'players_TEAM_ID_teams_TEAM_ID_fk',
+        ...referenceColumns.playersTeam,
+      },
+      {
+        table: 'roster',
+        references: 'parent',
+        constraint: 'roster_pair_fk',
+        column: 'player_id',
+        referencesColumn: 'id',
+        nullable: true,
+      },
+      {
+        table: 'roster',
+        references: 'parent',
+        constraint: 'roster_pair_fk',
+        column: 'team_id',
+        referencesColumn: 'team_id',
+        nullable: true,
+      },
+    ]);
+
+    expect(grouped).toEqual([
+      {
+        table: 'players',
+        references: 'teams',
+        constraint: 'players_TEAM_ID_teams_TEAM_ID_fk',
+        columns: [referenceColumns.playersTeam],
+      },
+      {
+        table: 'roster',
+        references: 'parent',
+        constraint: 'roster_pair_fk',
+        columns: [
+          {
+            column: 'player_id',
+            referencesColumn: 'id',
+            nullable: true,
+          },
+          {
+            column: 'team_id',
+            referencesColumn: 'team_id',
+            nullable: true,
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('filters only foreign keys whose parent table is being copied', () => {
+    const keys: ForeignKey[] = [
+      ...schemaKeys.map((key) => ({
+        ...key,
+        columns: [
+          key.table === 'players'
+            ? referenceColumns.playersTeam
+            : key.table === 'cicero_scores'
+              ? referenceColumns.scoresPlayer
+              : referenceColumns.statsPlayer,
+        ],
+      })),
+      {
+        table: 'player_stats',
+        references: 'games',
+        constraint: 'player_stats_game_id_games_id_fk',
+        columns: [
+          { column: 'game_id', referencesColumn: 'id', nullable: false },
+        ],
+      },
+    ];
+
+    expect(
+      orphanKeysFor('player_stats', keys, copied).map((key) => key.references),
+    ).toEqual(['players']);
+    expect(
+      orphanKeysFor('players', keys, copied).map((key) => key.references),
+    ).toEqual(['teams']);
+    expect(referencedColumnsOf('teams', keys, copied)).toEqual(['TEAM_ID']);
+    expect(referencedColumnsOf('players', keys, copied)).toEqual(['id']);
+    expect(() =>
+      orphanKeysFor(
+        'player_stats',
+        [
+          {
+            table: 'player_stats',
+            references: 'players',
+            constraint: 'player_stats_player_id_players_id_fk',
+          },
+        ],
+        copied,
+      ),
+    ).toThrow(/column metadata/);
+  });
+
+  it('drops rows whose parent was not loaded and keeps nullable NULLs', () => {
+    const loaded = parentKeys([
+      ['teams', [['TEAM_ID', ['1', '2']]]],
+      ['players', [['id', ['10']]]],
+    ]);
+
+    const players = filterOrphanRows(
+      [
+        ['10', '1', 'kept'],
+        ['11', '99', 'orphan-name'],
+        ['12', null, 'null-team'],
+      ],
+      [{ name: 'id' }, { name: 'TEAM_ID' }, { name: 'name' }],
+      [
+        {
+          references: 'teams',
+          columns: [{ ...referenceColumns.playersTeam, nullable: true }],
+        },
+      ],
+      loaded,
+    );
+    expect(players.kept).toEqual([
+      ['10', '1', 'kept'],
+      ['12', null, 'null-team'],
+    ]);
+    expect(players.skipped).toBe(1);
+    expect(players.missing).toEqual([{ parent: 'teams', ids: ['99'] }]);
+    expect(JSON.stringify(players.missing)).not.toContain('orphan-name');
+
+    const stats = filterOrphanRows(
+      [
+        ['s1', '10', 'line'],
+        ['s2', '11', 'other-line'],
+        ['s3', null, 'null-player'],
+        ['s4', 10, 'numeric-id'],
+      ],
+      [{ name: 'stats_id' }, { name: 'player_id' }, { name: 'comment' }],
+      [
+        {
+          references: 'players',
+          columns: [{ ...referenceColumns.statsPlayer, nullable: true }],
+        },
+      ],
+      loaded,
+    );
+    expect(stats.kept).toEqual([
+      ['s1', '10', 'line'],
+      ['s3', null, 'null-player'],
+      ['s4', 10, 'numeric-id'],
+    ]);
+    expect(stats.skipped).toBe(1);
+    expect(stats.missing).toEqual([{ parent: 'players', ids: ['11'] }]);
+    expect(JSON.stringify(stats.missing)).not.toContain('other-line');
+  });
+
+  it('does not treat a NULL in a non-nullable foreign key as an orphan', () => {
+    const result = filterOrphanRows(
+      [['10', null]],
+      [{ name: 'id' }, { name: 'TEAM_ID' }],
+      [{ references: 'teams', columns: [referenceColumns.playersTeam] }],
+      parentKeys([['teams', [['TEAM_ID', ['1']]]]]),
+    );
+    expect(result.kept).toEqual([['10', null]]);
+    expect(result.skipped).toBe(0);
+  });
+
+  it('does not keep a child of a parent row that was itself skipped', () => {
+    const loaded = new Map<string, Map<string, Set<string>>>();
+    rememberLoadedParentKeys(
+      loaded,
+      'teams',
+      [{ name: 'TEAM_ID' }],
+      [['1'], ['2']],
+      ['TEAM_ID'],
+    );
+    const players = filterOrphanRows(
+      [
+        ['10', '1'],
+        ['11', '99'],
+        ['12', null],
+      ],
+      [{ name: 'id' }, { name: 'TEAM_ID' }],
+      [
+        {
+          references: 'teams',
+          columns: [{ ...referenceColumns.playersTeam, nullable: true }],
+        },
+      ],
+      loaded,
+    );
+    rememberLoadedParentKeys(
+      loaded,
+      'players',
+      [{ name: 'id' }, { name: 'TEAM_ID' }],
+      players.kept,
+      ['id'],
+    );
+
+    expect([...(loaded.get('players')?.get('id') ?? [])].sort()).toEqual([
+      '10',
+      '12',
+    ]);
+
+    const averages = filterOrphanRows(
+      [
+        ['a1', '10'],
+        ['a2', '11'],
+        ['a3', null],
+      ],
+      [{ name: 'id' }, { name: 'player_id' }],
+      [{ references: 'players', columns: [referenceColumns.averagesPlayer] }],
+      loaded,
+    );
+    const scores = filterOrphanRows(
+      [
+        ['10', '88'],
+        ['11', '70'],
+        [null, '5'],
+      ],
+      [{ name: 'id' }, { name: 'cicero_score' }],
+      [{ references: 'players', columns: [referenceColumns.scoresPlayer] }],
+      loaded,
+    );
+
+    expect(averages.kept.map((row) => row[0])).toEqual(['a1', 'a3']);
+    expect(averages.missing).toEqual([{ parent: 'players', ids: ['11'] }]);
+    expect(scores.kept.map((row) => row[0])).toEqual(['10', null]);
+    expect(scores.missing).toEqual([{ parent: 'players', ids: ['11'] }]);
+    expect(scores.skipped).toBe(1);
+  });
+
+  it('keeps a composite foreign key when any column is NULL', () => {
+    const result = filterOrphanRows(
+      [
+        [null, '99'],
+        ['5', '99'],
+        ['5', '1'],
+        [null, null],
+        ['8', '1'],
+      ],
+      [{ name: 'player_id' }, { name: 'team_id' }],
+      [
+        {
+          references: 'parents',
+          columns: [
+            { column: 'player_id', referencesColumn: 'id', nullable: true },
+            { column: 'team_id', referencesColumn: 'team_id', nullable: true },
+          ],
+        },
+      ],
+      parentKeys([
+        [
+          'parents',
+          [
+            ['id', ['5']],
+            ['team_id', ['1']],
+          ],
+        ],
+      ]),
+    );
+
+    expect(result.kept).toEqual([
+      [null, '99'],
+      ['5', '1'],
+      [null, null],
+    ]);
+    expect(result.skipped).toBe(2);
+    expect(result.missing).toEqual([{ parent: 'parents', ids: ['99', '8'] }]);
+  });
+
+  it('still skips a row when a second foreign key is missing', () => {
+    const result = filterOrphanRows(
+      [
+        ['10', null, '99', 'secret'],
+        ['11', '8', '77', 'also-secret'],
+      ],
+      [
+        { name: 'id' },
+        { name: 'player_id' },
+        { name: 'TEAM_ID' },
+        { name: 'note' },
+      ],
+      [
+        {
+          references: 'players',
+          columns: [{ ...referenceColumns.statsPlayer, nullable: true }],
+        },
+        { references: 'teams', columns: [referenceColumns.playersTeam] },
+      ],
+      parentKeys([
+        ['players', [['id', ['10']]]],
+        ['teams', [['TEAM_ID', ['1']]]],
+      ]),
+    );
+
+    expect(result.kept).toEqual([]);
+    expect(result.skipped).toBe(2);
+    expect(result.missing).toEqual([
+      { parent: 'teams', ids: ['99', '77'] },
+      { parent: 'players', ids: ['8'] },
+    ]);
+    expect(JSON.stringify(result.missing)).not.toContain('secret');
+    expect(
+      formatTableLoadLine('player_stats', 4, result.skipped, result.missing),
+    ).toBe(
+      'player_stats: loaded 4, skipped 2 orphan rows (missing teams, players)',
+    );
+  });
+
+  it('reports only a few example parent ids', () => {
+    const rows = Array.from({ length: 7 }, (_, index) => [
+      String(index),
+      String(100 + index),
+      `name-${index}`,
+    ]);
+    const result = filterOrphanRows(
+      rows,
+      [{ name: 'stats_id' }, { name: 'player_id' }, { name: 'name' }],
+      [{ references: 'players', columns: [referenceColumns.statsPlayer] }],
+      parentKeys([['players', [['id', []]]]]),
+    );
+
+    expect(result.skipped).toBe(7);
+    expect(result.kept).toEqual([]);
+    expect(result.missing).toEqual([
+      { parent: 'players', ids: ['100', '101', '102', '103', '104'] },
+    ]);
+    expect(formatTableLoadLine('player_stats', 0, 7, result.missing)).toBe(
+      'player_stats: loaded 0, skipped 7 orphan rows (missing players)',
+    );
+    expect(
+      formatMissingParentIds('players', result.missing[0]?.ids ?? []),
+    ).toBe('Example missing players ids: 100, 101, 102, 103, 104');
+    expect(formatTableLoadLine('teams', 31, 0, [])).toBe(
+      'teams: loaded 31, skipped 0 orphan rows',
+    );
+    expect(ORPHAN_PRODUCTION_NOTE).toMatch(/cicero-scripts/);
+    expect(ORPHAN_PRODUCTION_NOTE).not.toMatch(/\d/);
+  });
+
+  it('refuses to filter before the parent table has been loaded', () => {
+    expect(() =>
+      filterOrphanRows(
+        [['1']],
+        [{ name: 'player_id' }],
+        [{ references: 'players', columns: [referenceColumns.statsPlayer] }],
+        new Map(),
+      ),
+    ).toThrow(/before that table is loaded/);
+
+    let message = '';
+    try {
+      filterOrphanRows(
+        [[{ name: 'secret' }]],
+        [{ name: 'player_id' }],
+        [{ references: 'players', columns: [referenceColumns.statsPlayer] }],
+        parentKeys([['players', [['id', ['1']]]]]),
+      );
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toMatch(/unsupported type/);
+    expect(message).not.toContain('secret');
   });
 });
