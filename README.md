@@ -88,8 +88,19 @@ App runs at `http://localhost:3000`.
 | `npm test` | Run Vitest (`*.test.ts`) |
 | `npm run generate` | Generate a new Drizzle migration |
 | `npm run db:push` | Push schema to the Neon `dev` branch only |
+| `npm run db:refresh-dev` | Copy public NBA tables from production onto Neon `dev` (Noel, locally) |
 | `npm run studio` | Open Drizzle Studio (DB browser) |
 | `npm run seed` | Seed the database |
+
+## Refreshing the dev database
+
+Neon `dev` is an empty, schema-only copy of production. Noel refreshes public NBA reference data onto it from his laptop. Agents and CI never receive `SOURCE_DATABASE_URL`. Combine on the Raspberry Pi (`cicero-scripts`) still writes only to production.
+
+```bash
+SOURCE_DATABASE_URL='<production-url>' DEV_DATABASE_URL='<neon-dev-url>' npm run db:refresh-dev -- --yes
+```
+
+`SOURCE_DATABASE_URL` is the production database and is read with `SELECT` only. `DEV_DATABASE_URL` is the Neon `dev` branch. The script does not read `DRIZZLE_DATABASE_URL` and does not print either URL. It prints the target host and stops unless that host is the dev endpoint `ep-polished-violet-a5z53va9` (pooled or direct), or you pass `--target-host=<hostname>` for that same host, and unless you pass `--yes`.
 
 ---
 
