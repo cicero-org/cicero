@@ -1,8 +1,12 @@
 # Cicero — Prospect Portfolio
 
-A pseudo NBA investment platform where users invest in players rated by a **PR Score** — a composite of in-game stats and social media sentiment analysis.
+An NBA player analytics tracker. Follow players, track their game stats and performance over time, and see how they trend through the season.
 
-This repo is **Courtside**, the Next.js frontend. The Python backend (Combine) lives in [cicero-scripts](../nba-python/cicero/cicero-scripts).
+**Live:** [cicero-coral.vercel.app](https://cicero-coral.vercel.app)
+
+This repo is **Courtside**, the Next.js frontend. Player data, game stats, and scores come from **Combine**, a separate Python data pipeline.
+
+**In progress:** AI-generated player summaries and sentiment analysis.
 
 ## What this demonstrates
 
