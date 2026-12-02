@@ -19,8 +19,9 @@ This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scr
 - `npm run dev` — start dev server (Turbopack)
 - `npm run build` — production build
 - `npm test` — Vitest (`vitest run`)
-- `npm run generate` — `drizzle-kit generate` (create migration from schema diff)
-- `npm run db:push` — `drizzle-kit push` (dev Neon branch only; never Neon `main`)
+- `npm run generate` — `drizzle-kit generate` (create a migration from the schema diff)
+- `npm run db:migrate` — `drizzle-kit migrate` (apply committed migrations). Locally this is the Neon `dev` database only. Agents must not run this.
+- `npm run db:push` — `drizzle-kit push`. Discouraged. Never use it against Neon `main`.
 - `npm run db:refresh-dev` — copy public NBA tables from production onto Neon `dev` (Noel, locally only)
 - `npm run studio` — Drizzle Studio
 - `npx tsc --noEmit` — typecheck
@@ -48,11 +49,17 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 ## DB conventions
 
 - Schemas live in `server/db/schema/`; the auth tables (`accounts`, `sessions`, `verifications`) are in `auth.ts`, app tables in their own files.
-- Combine-owned tables (`players`, `teams`, `player_stats`, `player_averages`, `cicero_scores`) live in `server/db/schema/combine.ts` and are excluded from `drizzle.config.ts` — do not generate Courtside migrations for them.
+- Combine-owned tables (`players`, `teams`, `player_stats`, `player_averages`, `cicero_scores`) live in `server/db/schema/combine.ts` and are excluded from `drizzle.config.ts` and from the Drizzle snapshot. Do not generate Courtside migrations for them, and do not add `DROP TABLE` for them. Foreign keys from Courtside tables (for example `transactions` → `players` / `player_stats`) stay in the snapshot.
 - `users.id` is `text` (Better Auth uses string IDs, not uuid).
 - Use snake_case column names. JS field names mostly mirror them (mix of snake_case and a few camelCase for Better Auth-required fields like `emailVerified`, `createdAt`, `updatedAt`).
 - All DB access goes through `db` from `@/server/db`.
-- Schema changes: run `npm run generate` and commit the new migration. Never edit committed `server/db/drizzle/*.sql`. Do not run `db:push` or migrate against Neon `main` without an explicit ask.
+- Schema change flow:
+  1. Edit the schema.
+  2. Run `npm run generate` and commit the new SQL. Never edit a committed file in `server/db/drizzle/*.sql`.
+  3. Apply it locally with `npm run db:migrate` against the Neon `dev` database only. Agents must not run `db:migrate`.
+  4. Open a pull request into `staging`. Merging to `staging` applies the migration to dev. A release merged to `main` applies it to production (`.github/workflows/db-migrate.yml`).
+- Migrations must be backward-compatible: add columns and tables first, and remove them in a later release.
+- `npm run db:push` is discouraged. Never run it against Neon `main`.
 
 ## Code conventions
 
@@ -110,7 +117,7 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 
 ## Things to ask before doing
 
-- Any write to Neon `main` (`db:push`, migrate, or other).
+- Any manual write to Neon `main` (`db:push`, or a migrate outside CI). Production migrations run only from the DB migrate workflow on `main`. Agents must not run `db:migrate`.
 - Deleting or truncating user/auth tables.
 - Rotating secrets.
 - Pushes to shared branches (`main`, `staging`), force-push, or branch deletion.
@@ -127,6 +134,7 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 
 **Env vars:**
 - Use only the dev database via `DRIZZLE_DATABASE_URL`. Never use production credentials, and never point `DRIZZLE_DATABASE_URL` at production Neon `main`. Local and cloud agents use the Neon `dev` branch. The staging deployment uses that same dev database.
+- Automatic migrations use GitHub environment secrets, not Vercel env vars. A push to `staging` uses environment `dev` and secret `DEV_DRIZZLE_DATABASE_URL`. A push to `main` uses environment `production` and secret `PROD_DRIZZLE_DATABASE_URL`. Store values in GitHub only.
 - Production secrets live only on the Vercel production target.
 - Previews and staging use a dev Google OAuth client, a unique `BETTER_AUTH_SECRET`, and dev Uploadthing creds.
 - `BETTER_AUTH_URL` matches its environment.

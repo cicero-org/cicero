@@ -64,13 +64,23 @@ Point `DRIZZLE_DATABASE_URL` at the Neon `dev` branch. Never use the production 
 
 **3. Database schema**
 
-Schema changes are new Drizzle migrations:
+Schema changes:
 
-```bash
-npm run generate
-```
+1. Edit the schema in `server/db/schema/`.
+2. Run `npm run generate` and commit the new SQL. Do not edit a committed file in `server/db/drizzle/*.sql`.
+3. Run `npm run db:migrate` against the Neon `dev` database only.
+4. Open a pull request into `staging`.
 
-Do not edit committed files in `server/db/drizzle/*.sql`. Do not run `db:push` or migrations against Neon `main` unless that was explicitly requested. A person setting up an empty Neon `dev` branch can apply the schema to that dev branch only.
+Merging to `staging` applies those migrations to the dev database. A release from `staging` to `main` applies them to production. `.github/workflows/db-migrate.yml` does that when files under `server/db/drizzle/` change.
+
+| Push to | GitHub environment | Secret |
+|---|---|---|
+| `staging` | `dev` | `DEV_DRIZZLE_DATABASE_URL` |
+| `main` | `production` | `PROD_DRIZZLE_DATABASE_URL` |
+
+Make each migration backward-compatible: add columns and tables first, and remove them in a later release. `npm run db:push` is discouraged. Never run it against Neon `main`.
+
+Combine owns `players`, `teams`, `player_stats`, `player_averages`, and `cicero_scores`. Courtside migrations must not `DROP TABLE` those.
 
 **4. Start the dev server**
 
@@ -90,8 +100,9 @@ App runs at `http://localhost:3000`.
 | `npm run build` | Production build |
 | `npm run lint` | Run ESLint |
 | `npm test` | Run Vitest (`*.test.ts`) |
-| `npm run generate` | Generate a new Drizzle migration |
-| `npm run db:push` | Push schema to the Neon `dev` branch only |
+| `npm run generate` | Generate a new Drizzle migration from the schema diff |
+| `npm run db:migrate` | Apply committed migrations (`DRIZZLE_DATABASE_URL`; locally, Neon `dev` only) |
+| `npm run db:push` | Discouraged. Pushes the schema directly. Never use against Neon `main` |
 | `npm run db:refresh-dev` | Copy public NBA tables from production onto Neon `dev` (Noel, locally) |
 | `npm run studio` | Open Drizzle Studio (DB browser) |
 | `npm run seed` | Seed the database |

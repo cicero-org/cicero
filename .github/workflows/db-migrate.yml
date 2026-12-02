@@ -1,0 +1,60 @@
+name: DB migrate
+on:
+  push:
+    branches: [staging, main]
+    paths:
+      - "server/db/drizzle/**"
+permissions:
+  contents: read
+concurrency:
+  group: db-migrate-${{ github.ref == 'refs/heads/main' && 'production' || 'dev' }}
+  cancel-in-progress: false
+jobs:
+  migrate-dev:
+    name: Migrate dev
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    environment: dev
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Apply migrations to dev
+        env:
+          DRIZZLE_DATABASE_URL: ${{ secrets.DEV_DRIZZLE_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DRIZZLE_DATABASE_URL}" ]; then
+            echo "GitHub environment 'dev' secret DEV_DRIZZLE_DATABASE_URL is empty."
+            echo "Add that secret to the 'dev' environment, then re-run this workflow."
+            exit 1
+          fi
+          npx drizzle-kit migrate
+  migrate-production:
+    name: Migrate production
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Apply migrations to production
+        env:
+          DRIZZLE_DATABASE_URL: ${{ secrets.PROD_DRIZZLE_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DRIZZLE_DATABASE_URL}" ]; then
+            echo "GitHub environment 'production' secret PROD_DRIZZLE_DATABASE_URL is empty."
+            echo "Add that secret to the 'production' environment, then re-run this workflow."
+            exit 1
+          fi
+          npx drizzle-kit migrate
