@@ -122,11 +122,11 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 |---|---|---|---|
 | Local / cloud agents | feature branch | `http://localhost:3000` | `dev` (never `main`) |
 | PR preview | PR branch | Vercel preview URL | per-PR Neon branch from the Neon–Vercel integration |
-| Staging / demo (optional, signed-in QA) | `staging` | `https://cicero-git-staging-noel-alfaros-projects.vercel.app` | `staging` |
+| Staging | `staging` | `https://cicero-git-staging-noel-alfaros-projects.vercel.app` | `dev` |
 | Production | `main` | `https://cicero-coral.vercel.app` | `main` |
 
 **Env vars:**
-- Never point `DRIZZLE_DATABASE_URL` at production Neon `main`. Local and cloud agents use the Neon `dev` branch.
+- Use only the dev database via `DRIZZLE_DATABASE_URL`. Never use production credentials, and never point `DRIZZLE_DATABASE_URL` at production Neon `main`. Local and cloud agents use the Neon `dev` branch. The staging deployment uses that same dev database.
 - Production secrets live only on the Vercel production target.
 - Previews and staging use a dev Google OAuth client, a unique `BETTER_AUTH_SECRET`, and dev Uploadthing creds.
 - `BETTER_AUTH_URL` matches its environment.
@@ -148,22 +148,34 @@ Agents and CI never receive `SOURCE_DATABASE_URL` and must not run this script. 
 
 ## Branching
 
+Always branch off the latest `staging`. Name the branch `crt-XX-short-description` after the Linear ticket. Open the pull request into `staging`, never `main`. The only pull request that targets `main` is a release from `staging` to `main`.
+
 **Branches:**
-- `main` — production.
-- `crt-XX-short-description` — feature branches. Always branched off the latest `main`.
-- `staging` — optional signed-in demo target. Never a development base. Never merge `staging` into `main`.
+- `staging` — integration branch. Feature branches come off the latest `staging`, and feature pull requests merge here. Vercel deploys it to https://cicero-git-staging-noel-alfaros-projects.vercel.app using the Neon `dev` database.
+- `main` — production. Vercel Production deploys from `main`.
+- `crt-XX-short-description` — feature branch for Linear ticket CRT-XX.
 
 **Starting a new ticket:**
 ```bash
-git checkout main && git pull
+git fetch origin staging
+git checkout staging && git pull origin staging
 git checkout -b crt-XX-short-description
 ```
 
 **Pull requests:**
-- Agents open PRs against `main` and never merge, approve, or force-push `main` or `staging`.
+- Open feature pull requests into `staging`. Do not open them into `main`.
+- Only a release pull request goes from `staging` into `main`. Open it with Actions → Release (see below). Do not push to `main` or `staging`.
+- Agents open pull requests and never merge, approve, or force-push.
 - Put `Closes CRT-XX` in the PR body and fill `.github/pull_request_template.md`.
 - Noel reviews and merges when the `CI` check is green.
-- There is no merge-to-staging gate. Do not `git reset --hard` or force-push `staging`. If `staging` is kept for demos, update it by fast-forwarding or merging `main`.
+- Before opening a pull request, run lint, typecheck, test, and build (see Verify before finishing).
+- Database access uses the dev database via `DRIZZLE_DATABASE_URL` only. Never use production credentials.
+
+**Release:**
+- Run the Release workflow (`workflow_dispatch`) with a version such as `v0.46`. It opens or updates a pull request titled `Release v0.46` from `staging` into `main`. The body is `git log main..staging`.
+- Repository setting **Allow GitHub Actions to create and approve pull requests** must be on (Settings → Actions → General → Workflow permissions). Without it, that workflow cannot open the pull request.
+- After that pull request is merged, the Tag release workflow tags the merge commit and creates a GitHub Release. It does nothing for any other pull request.
+- `main` only allows squash merges. The tag points at that squash commit.
 
 ## Commit style
 

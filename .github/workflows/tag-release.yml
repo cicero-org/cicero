@@ -1,0 +1,59 @@
+name: Tag release
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  tag-release:
+    name: Tag release
+    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.title, 'Release v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Tag the merge commit and publish a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$MERGE_SHA" ]]; then
+            echo "This pull request has no merge commit SHA."
+            exit 1
+          fi
+
+          version="${PR_TITLE#Release }"
+          version="${version%% *}"
+          if [[ ! "$version" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Refusing to tag. The version in the title is not a plain vX.Y tag."
+            exit 1
+          fi
+
+          if git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
+            existing="$(git rev-parse "${version}^{commit}")"
+            if [[ "$existing" != "$MERGE_SHA" ]]; then
+              echo "Tag ${version} already points at ${existing}, not ${MERGE_SHA}."
+              exit 1
+            fi
+            echo "Tag ${version} already points at the merge commit."
+          else
+            git tag "$version" "$MERGE_SHA"
+            git push origin "refs/tags/${version}"
+          fi
+
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "GitHub Release ${version} already exists."
+          else
+            gh release create "$version" \
+              --target "$MERGE_SHA" \
+              --title "Release ${version}" \
+              --generate-notes
+          fi
