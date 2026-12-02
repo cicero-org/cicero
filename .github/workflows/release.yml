@@ -1,0 +1,79 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version, for example v0.46"
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: release-staging-to-main
+  cancel-in-progress: false
+jobs:
+  open-release-pr:
+    name: Open release PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Open or update the staging to main pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          version="$(printf '%s' "$VERSION" | tr -d '[:space:]')"
+          if [[ ! "$version" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "version must look like v0.46 (a v prefix, then numbers and dots)."
+            exit 1
+          fi
+
+          git fetch origin main staging
+          log="$(git log --format='- %h %s' origin/main..origin/staging)"
+          if [[ -z "$log" ]]; then
+            echo "staging has no commits that main does not already have. Nothing to release."
+            exit 1
+          fi
+
+          line_count="$(printf '%s\n' "$log" | wc -l | tr -d '[:space:]')"
+          if [[ "$line_count" -gt 400 ]]; then
+            log="$(printf '%s\n' "$log" | head -n 400)"
+            log="${log}"$'\n'"- ... log truncated to the first 400 commits."
+          fi
+
+          title="Release ${version}"
+          body_file="$(mktemp)"
+          {
+            echo "## ${title}"
+            echo
+            echo "Merging this pull request ships \`staging\` to production. Vercel Production deploys from \`main\`. The staging site stays at https://cicero-git-staging-noel-alfaros-projects.vercel.app and uses the Neon dev database."
+            echo
+            echo "Commits on \`staging\` that are not on \`main\` (\`git log main..staging\`):"
+            echo
+            printf '%s\n' "$log"
+          } > "$body_file"
+
+          existing="$(gh pr list \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "${GITHUB_REPOSITORY_OWNER}:staging" \
+            --state open \
+            --json number \
+            --jq '.[0].number // empty' | tr -d '[:space:]')"
+
+          if [[ -n "$existing" ]]; then
+            gh pr edit "$existing" --title "$title" --body-file "$body_file"
+            echo "Updated pull request #${existing}"
+          else
+            gh pr create \
+              --base main \
+              --head staging \
+              --title "$title" \
+              --body-file "$body_file"
+          fi

@@ -12,8 +12,8 @@ This repo is **Courtside**, the Next.js frontend. Player data, game stats, and s
 
 - **Authentication.** Google OAuth via Better Auth, with session cookies checked in middleware and a full session loaded in layouts. New users are sent through onboarding before they can use the app.
 - **Data model.** Neon Postgres with Drizzle ORM. This app owns users, Better Auth session/account/verification tables, follows, and buy/sell transactions. Players, teams, game stats, averages, and Cicero scores are read-only here and owned by the Combine data pipeline.
-- **Staging vs production.** `main` deploys to production ([cicero-coral.vercel.app](https://cicero-coral.vercel.app)) against the Neon `main` branch. A long-lived `staging` branch deploys to a separate Vercel URL and Neon `staging` database. Changes are verified on staging before merging to `main`; staging is then reset to match production.
-- **Ticketed PR workflow.** Feature work is branched as `crt-XX-...` off `main` and tied to Linear CRT tickets. Vercel also builds a preview for every pull request.
+- **Staging vs production.** Feature branches merge into `staging`, which deploys to the [staging site](https://cicero-git-staging-noel-alfaros-projects.vercel.app) and uses the Neon `dev` database. A release pull request from `staging` into `main` ships production ([cicero-coral.vercel.app](https://cicero-coral.vercel.app)), which uses the Neon `main` database.
+- **Ticketed PR workflow.** Feature work is branched as `crt-XX-...` off `staging` and tied to Linear CRT tickets. Those pull requests target `staging`. Vercel also builds a preview for every pull request.
 - **Data fetching.** Most reads happen in Server Components. TanStack Query is wired up for client-side data that needs to stay fresh or refetch after user actions.
 
 ---
@@ -143,7 +143,7 @@ middleware.ts     # Auth + onboarding redirect logic
 |---|---|---|---|
 | Local / cloud agents | feature branch | `http://localhost:3000` | `dev` (never `main`) |
 | PR preview | PR branch | Vercel preview URL | per-PR Neon branch (Neon–Vercel integration) |
-| Staging / demo (optional, signed-in QA) | `staging` | `https://cicero-git-staging-noel-alfaros-projects.vercel.app` | `staging` |
+| Staging | `staging` | `https://cicero-git-staging-noel-alfaros-projects.vercel.app` | `dev` |
 | Production | `main` | `https://cicero-coral.vercel.app` | `main` |
 
 Never point `DRIZZLE_DATABASE_URL` at production Neon `main`. Production secrets live only on the Vercel production target. Previews and staging use a dev Google OAuth client, a unique `BETTER_AUTH_SECRET`, and dev Uploadthing creds. `BETTER_AUTH_URL` matches its environment.
@@ -152,18 +152,19 @@ Never point `DRIZZLE_DATABASE_URL` at production Neon `main`. Production secrets
 
 ## Branching
 
-- `main` is production. Branch off latest `main` as `crt-XX-short-description`.
-- Never develop on `staging` or branch from it. Never merge `staging` into `main`.
-- Open a PR against `main`, put `Closes CRT-XX` in the body, and fill the PR template. Noel reviews and merges when CI is green.
-- There is no merge-to-staging gate. If `staging` is kept for demos, update it by fast-forwarding or merging `main`.
+- Branch off the latest `staging` as `crt-XX-short-description`, named after the Linear ticket.
+- Open the pull request into `staging`, never `main`.
+- The only pull request into `main` is a release from `staging`.
+- Use the dev database via `DRIZZLE_DATABASE_URL`. Do not use production credentials.
 
 **Starting a ticket:**
 ```bash
-git checkout main && git pull
+git fetch origin staging
+git checkout staging && git pull origin staging
 git checkout -b crt-XX-short-description
 ```
 
-**Before finishing:**
+**Before opening a pull request:**
 ```bash
 npm ci
 npm run lint
@@ -171,6 +172,19 @@ npx tsc --noEmit
 npm test
 DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 ```
+
+## Release flow
+
+Feature work lands on `staging` first. That branch deploys to https://cicero-git-staging-noel-alfaros-projects.vercel.app and uses the Neon dev database. Production ships only when a release pull request from `staging` into `main` is merged. Vercel Production deploys from `main`.
+
+1. In GitHub, open **Actions → Release → Run workflow**. Enter a version such as `v0.46`.
+2. The workflow opens or updates a pull request from `staging` into `main` titled `Release v0.46`. The description lists every commit on `staging` that is not on `main`.
+3. Review that pull request and merge it. `main` only allows squash merges, so the release becomes one commit on `main`.
+4. Merging a pull request whose title starts with `Release v` tags that version on the merge commit and creates a GitHub Release with generated notes. Any other merged pull request is left alone.
+
+Turn on **Allow GitHub Actions to create and approve pull requests** under Settings → Actions → General → Workflow permissions. The Release workflow cannot open the pull request until that box is checked. GitHub also holds CI on a pull request that Actions opened, so approve the waiting **CI** run on the release pull request before you treat it as green.
+
+The Release action is on the default branch, so it appears in the Actions tab after this workflow file is on `main`.
 
 ---
 
