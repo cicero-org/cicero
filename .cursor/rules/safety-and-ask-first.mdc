@@ -11,10 +11,12 @@ alwaysApply: true
 - Do not point tools or `DRIZZLE_DATABASE_URL` at the production Neon `main` database.
 - Committed `server/db/drizzle/*.sql` migrations — generate a new one with `npm run generate`.
 - `package-lock.json` — let `npm install` manage it.
+- `npm run db:migrate` — agents must not run it. Production migrations run only from the DB migrate workflow.
+- `npm run db:push` — discouraged, and never against Neon `main`.
 
 ## Ask before
 
-- Any write to Neon `main` (`db:push`, migrate, or other)
+- Any manual write to Neon `main` outside the DB migrate workflow.
 - Deleting or truncating user/auth tables
 - Rotating secrets
 - Pushes to shared branches (`main`, `staging`), force-push, branch deletion
