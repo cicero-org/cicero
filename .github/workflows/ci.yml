@@ -19,11 +19,46 @@ jobs:
       DRIZZLE_DATABASE_URL: postgresql://ci@127.0.0.1/dummy
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: drizzle schema is committed
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if ! timeout 120 npx drizzle-kit generate; then
+            echo "drizzle-kit generate failed or timed out."
+            echo "Run \`npm run generate\` and commit the files under server/db/drizzle."
+            exit 1
+          fi
+          changes="$(git status --porcelain server/db/drizzle)"
+          if [ -n "$changes" ]; then
+            echo "drizzle-kit generate created or changed files under server/db/drizzle."
+            echo "Run \`npm run generate\` and commit the files under server/db/drizzle."
+            printf '%s\n' "$changes"
+            exit 1
+          fi
+          if [ "${GITHUB_EVENT_NAME}" != "pull_request" ]; then
+            echo "Not a pull request; skipped the Combine DROP TABLE check."
+            exit 0
+          fi
+          if [ -z "${PR_BASE_SHA}" ]; then
+            echo "Pull request base SHA is missing; cannot check for Combine DROP TABLE."
+            exit 1
+          fi
+          if ! git cat-file -e "${PR_BASE_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags origin "${GITHUB_BASE_REF}"
+          fi
+          if ! git cat-file -e "${PR_BASE_SHA}^{commit}" 2>/dev/null; then
+            echo "Could not find pull request base commit ${PR_BASE_SHA}."
+            exit 1
+          fi
+          git diff --unified=0 "${PR_BASE_SHA}" HEAD -- server/db/drizzle | node scripts/check-combine-drop.mjs
       - name: lint
         run: npm run lint
       - name: typecheck

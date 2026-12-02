@@ -20,6 +20,14 @@ function StaticNavLinks() {
       <Link className="flex flex-col items-center hover:underline" href="/blog">
         Blog
       </Link>
+      <Link
+        className="flex flex-col items-center hover:underline"
+        href="https://github.com/cicero-org/cicero"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+      </Link>
     </>
   );
 }

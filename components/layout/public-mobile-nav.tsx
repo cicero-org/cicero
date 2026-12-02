@@ -77,13 +77,12 @@ export default function AnimatedMobileNav() {
 
             <div className="flex w-full flex-col items-start gap-2">
               <Link
-                href="https://github.com/noelalfaro/cicero"
+                href="https://github.com/cicero-org/cicero"
                 className="underline"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 GitHub
-              </Link>
-              <Link href="https://x.com/prospect_io" className="underline">
-                Find us on X
               </Link>
             </div>
           </motion.div>
