@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 // import { StepOne } from '@/app/onboarding/components/step-one';
 // import { StepTwo } from '@/app/onboarding/components/step-two';
 // import { StepThree } from '@/app/onboarding/components/step-three';

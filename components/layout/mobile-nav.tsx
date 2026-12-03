@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { Sling as Hamburger } from 'hamburger-react';
 import { Home, Search, Bell } from 'lucide-react';
 
