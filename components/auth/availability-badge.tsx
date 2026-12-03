@@ -1,6 +1,6 @@
 import { Badge } from '@/components/ui/badge';
 import { TextMorph } from '@/components/ui/text-morph';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import clsx from 'clsx';
 
 export default function AvailabilityBadge({
