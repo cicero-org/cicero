@@ -8,6 +8,8 @@ const PUBLIC_PATHS = new Set([
   '/learn',
   '/blog',
   '/error',
+  '/robots.txt',
+  '/sitemap.xml',
 ]);
 
 const PUBLIC_API_PREFIXES = [
@@ -37,6 +39,7 @@ export default function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
+    // txt and xml stay outside auth so /robots.txt and /sitemap.xml are not sent to /login.
+    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest|txt|xml)).*)',
   ],
 };
