@@ -27,6 +27,10 @@ describe('crawler middleware', () => {
     expect(locationOf('/sitemap.xml')).toBeNull();
   });
 
+  it('leaves /login/agent public so the page can 404 when the flag is off', () => {
+    expect(locationOf('/login/agent')).toBeNull();
+  });
+
   it('still redirects signed-in routes when there is no session', () => {
     expect(locationOf('/dashboard')).toBe(
       'https://cicero-coral.vercel.app/login',
