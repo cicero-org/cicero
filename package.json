@@ -10,6 +10,7 @@
     "lint": "next lint",
     "test": "vitest run",
     "seed": "tsx ./db/seed.ts",
+    "seed:agent": "tsx scripts/seed-agent-user.ts",
     "generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
