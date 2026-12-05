@@ -4,7 +4,10 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { OnboardingFormValues } from '@/app/onboarding/components/onboarding-form';
+import {
+  OnboardingFormInput,
+  OnboardingFormValues,
+} from '@/app/onboarding/components/onboarding-form';
 import { UseFormReturn } from 'react-hook-form';
 import { Card } from '@/components/ui/card';
 import { MorphButton } from '@/components/auth/morph-button';
@@ -140,7 +143,7 @@ const nbaTeamsOptions = nbaTeams.map((team) => ({
 }));
 
 interface StepThreeProps {
-  form: UseFormReturn<OnboardingFormValues>;
+  form: UseFormReturn<OnboardingFormInput, unknown, OnboardingFormValues>;
   onBack: () => void;
   isLoading: boolean;
   isUsernameAvailable: 'true' | 'false' | 'loading' | 'null';

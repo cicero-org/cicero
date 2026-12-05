@@ -1,4 +1,7 @@
-import { OnboardingFormValues } from '@/app/onboarding/components/onboarding-form';
+import {
+  OnboardingFormInput,
+  OnboardingFormValues,
+} from '@/app/onboarding/components/onboarding-form';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -13,7 +16,7 @@ import { Toggle } from '@/components/ui/toggle';
 import { UseFormReturn } from 'react-hook-form';
 
 interface StepTwoProps {
-  form: UseFormReturn<OnboardingFormValues>;
+  form: UseFormReturn<OnboardingFormInput, unknown, OnboardingFormValues>;
   onNext: () => void;
   onBack: () => void;
 }
@@ -36,7 +39,11 @@ export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
                   type="number"
                   placeholder="e.g., 25"
                   {...field}
-                  value={field.value ?? ''}
+                  value={
+                    field.value == null || field.value === ''
+                      ? ''
+                      : String(field.value)
+                  }
                 />
               </FormControl>
               <FormMessage />
