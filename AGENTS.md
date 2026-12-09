@@ -48,7 +48,7 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 - New users sign in with Google → Better Auth creates `users` row with `onboarding_status=false` → `/onboarding` form → `POST /api/users/complete-onboarding` flips the flag.
 - Agent sign-in is `/login/agent` (local and staging only, `noindex`, not linked). Google stays the public sign-in. Email signup stays disabled. The seeded user is `agent-tester` and already onboarded.
 - Set `ENABLE_AGENT_LOGIN=true`, `AGENT_TEST_EMAIL`, and `AGENT_TEST_PASSWORD` in local `.env.local`, Cursor cloud agent secrets, and Vercel Preview. Never Vercel Production. The flag is also forced off when `VERCEL_ENV=production`, when `BETTER_AUTH_URL` or `SITE_URL` is the production host, or when `NODE_ENV=production` outside a Vercel preview.
-- `npm run seed:agent` creates or updates that user on the dev database. It refuses `NODE_ENV=production`, `VERCEL_ENV=production`, and any host that is not loopback or the Neon dev endpoint. Run it again to rotate the password. Never commit the values.
+- `npm run seed:agent` creates or updates that user on the dev database. It refuses `NODE_ENV=production`, `VERCEL_ENV=production`, and any host that is not loopback or the Neon dev endpoint. It also refuses an existing email unless that user is already `agent-tester` and has no linked Google account. Run it again to rotate the password. Never commit the values.
 
 ## DB conventions
 

@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { emailAndPasswordOptions } from '@/lib/agent-login';
 import {
   AGENT_TEST_NAME,
+  AGENT_TEST_USERNAME,
+  assertExistingAgentSeedUser,
   readAgentEmail,
   readAgentPassword,
   upsertAgentCredential,
@@ -20,7 +22,14 @@ const ENABLED = {
   BETTER_AUTH_URL: 'http://localhost:3000',
 };
 
-type MemoryUser = { id?: string; email?: string };
+type MemoryUser = { id?: string; email?: string; name?: string };
+type MemoryAccount = {
+  id?: string;
+  userId?: string;
+  providerId?: string;
+  accountId?: string;
+  password?: string | null;
+};
 
 function createAuth(
   env: Record<string, string | undefined>,
@@ -132,67 +141,166 @@ describe('email and password endpoints', () => {
   });
 });
 
-describe('upsertAgentCredential', () => {
-  it('creates the user and updates the password on the next run', async () => {
-    const memory: {
-      user: MemoryUser[];
-      session: unknown[];
-      account: unknown[];
-      verification: unknown[];
-    } = { user: [], session: [], account: [], verification: [] };
-    let resetToken: string | undefined;
-    const seedAuth = createAuth(ENABLED, memory, {
-      enabled: true,
-      disableSignUp: false,
-      autoSignIn: false,
-      sendResetPassword: async ({ token }) => {
-        resetToken = token;
-      },
+function seedFixture() {
+  const memory: {
+    user: MemoryUser[];
+    session: unknown[];
+    account: MemoryAccount[];
+    verification: unknown[];
+  } = { user: [], session: [], account: [], verification: [] };
+  const usernames = new Map<string, string | null>();
+  let resetToken: string | undefined;
+  const seedAuth = createAuth(ENABLED, memory, {
+    enabled: true,
+    disableSignUp: false,
+    autoSignIn: false,
+    sendResetPassword: async ({ token }) => {
+      resetToken = token;
+    },
+  });
+  const publicAuth = createAuth(ENABLED, memory);
+  const findExistingUser = async (email: string) => {
+    const user = memory.user.find((row) => row.email === email);
+    if (!user?.id) return null;
+    return {
+      id: user.id,
+      username: usernames.get(user.id) ?? null,
+      accounts: memory.account
+        .filter((row) => row.userId === user.id && row.providerId)
+        .map((row) => ({ providerId: String(row.providerId) })),
+    };
+  };
+  const stored = () =>
+    JSON.stringify({
+      users: memory.user.map((row) => ({
+        id: row.id,
+        email: row.email,
+        name: row.name,
+        username: row.id ? usernames.get(row.id) : null,
+      })),
+      accounts: memory.account.map((row) => ({
+        userId: row.userId,
+        providerId: row.providerId,
+        password: row.password,
+      })),
+      verifications: memory.verification.length,
     });
-    const publicAuth = createAuth(ENABLED, memory);
 
-    const findUserIdByEmail = async (email: string) =>
-      memory.user.find((user) => user.email === email)?.id ?? null;
-    const userExists = async (id: string) =>
-      memory.user.some((user) => user.id === id);
-    const input = {
+  return {
+    memory,
+    usernames,
+    publicAuth,
+    stored,
+    input: {
       auth: seedAuth,
       email: EMAIL,
       name: AGENT_TEST_NAME,
-      findUserIdByEmail,
-      userExists,
+      findExistingUser,
+      userExists: async (id: string) =>
+        memory.user.some((row) => row.id === id),
       clearResetToken: () => {
         resetToken = undefined;
       },
       readResetToken: () => resetToken,
-    };
+    },
+  };
+}
 
+describe('upsertAgentCredential', () => {
+  it('creates a new email and re-seeds an existing agent user', async () => {
+    const fixture = seedFixture();
     const createdId = await upsertAgentCredential({
-      ...input,
+      ...fixture.input,
       password: PASSWORD,
     });
+    fixture.usernames.set(createdId, AGENT_TEST_USERNAME);
+
     const updatedId = await upsertAgentCredential({
-      ...input,
+      ...fixture.input,
       password: NEXT_PASSWORD,
     });
 
     expect(updatedId).toBe(createdId);
     await expect(
-      publicAuth.api.signUpEmail({
+      fixture.publicAuth.api.signUpEmail({
         body: { name: AGENT_TEST_NAME, email: EMAIL, password: NEXT_PASSWORD },
       }),
     ).rejects.toMatchObject({
       body: { code: 'EMAIL_PASSWORD_SIGN_UP_DISABLED' },
     });
     await expect(
-      publicAuth.api.signInEmail({
+      fixture.publicAuth.api.signInEmail({
         body: { email: EMAIL, password: PASSWORD },
       }),
     ).rejects.toBeTruthy();
-    const signedIn = await publicAuth.api.signInEmail({
+    const signedIn = await fixture.publicAuth.api.signInEmail({
       body: { email: EMAIL, password: NEXT_PASSWORD },
     });
     expect(signedIn.user.id).toBe(createdId);
+  });
+
+  it('refuses a non-agent user and a Google-linked agent without writing', async () => {
+    const nonAgent = seedFixture();
+    const nonAgentId = await upsertAgentCredential({
+      ...nonAgent.input,
+      password: PASSWORD,
+    });
+    nonAgent.usernames.set(nonAgentId, 'someone-else');
+    const beforeNonAgent = nonAgent.stored();
+    await expect(
+      upsertAgentCredential({ ...nonAgent.input, password: NEXT_PASSWORD }),
+    ).rejects.toThrow(/not agent-tester/);
+    expect(nonAgent.stored()).toBe(beforeNonAgent);
+    const stillOriginal = await nonAgent.publicAuth.api.signInEmail({
+      body: { email: EMAIL, password: PASSWORD },
+    });
+    expect(stillOriginal.user.id).toBe(nonAgentId);
+
+    const linked = seedFixture();
+    const linkedId = await upsertAgentCredential({
+      ...linked.input,
+      password: PASSWORD,
+    });
+    linked.usernames.set(linkedId, AGENT_TEST_USERNAME);
+    linked.memory.account.push({
+      id: 'google-account',
+      userId: linkedId,
+      providerId: 'google',
+      accountId: 'google-subject',
+    });
+    const beforeLinked = linked.stored();
+    await expect(
+      upsertAgentCredential({ ...linked.input, password: NEXT_PASSWORD }),
+    ).rejects.toThrow(/linked Google account/);
+    expect(linked.stored()).toBe(beforeLinked);
+    const googleStillOriginal = await linked.publicAuth.api.signInEmail({
+      body: { email: EMAIL, password: PASSWORD },
+    });
+    expect(googleStillOriginal.user.id).toBe(linkedId);
+  });
+
+  it('rejects takeover before any password reset', () => {
+    expect(() =>
+      assertExistingAgentSeedUser({
+        id: 'user-1',
+        username: 'other-person',
+        accounts: [],
+      }),
+    ).toThrow(/not agent-tester/);
+    expect(() =>
+      assertExistingAgentSeedUser({
+        id: 'user-1',
+        username: AGENT_TEST_USERNAME,
+        accounts: [{ providerId: 'google' }],
+      }),
+    ).toThrow(/linked Google account/);
+    expect(() =>
+      assertExistingAgentSeedUser({
+        id: 'user-1',
+        username: AGENT_TEST_USERNAME,
+        accounts: [{ providerId: 'credential' }],
+      }),
+    ).not.toThrow();
   });
 
   it('rejects a missing email or a short password', () => {

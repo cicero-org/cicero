@@ -53,6 +53,23 @@ export function readAgentPassword(value: string | undefined): string {
   return value;
 }
 
+export type ExistingAgentSeedUser = {
+  id: string;
+  username: string | null;
+  accounts: readonly { providerId: string }[];
+};
+
+export function assertExistingAgentSeedUser(user: ExistingAgentSeedUser): void {
+  if (user.username !== AGENT_TEST_USERNAME) {
+    throw new Error(
+      `Refusing to seed: email belongs to a user that is not ${AGENT_TEST_USERNAME}`,
+    );
+  }
+  if (user.accounts.some((account) => account.providerId === 'google')) {
+    throw new Error('Refusing to seed: agent user has a linked Google account');
+  }
+}
+
 export function isExistingUserError(error: unknown): boolean {
   if (!(error instanceof APIError)) return false;
   const code =
@@ -70,15 +87,16 @@ export async function upsertAgentCredential(input: {
   email: string;
   password: string;
   name: string;
-  findUserIdByEmail: (email: string) => Promise<string | null>;
+  findExistingUser: (email: string) => Promise<ExistingAgentSeedUser | null>;
   userExists: (id: string) => Promise<boolean>;
   clearResetToken: () => void;
   readResetToken: () => string | undefined;
 }): Promise<string> {
-  const existingId = await input.findUserIdByEmail(input.email);
-  if (existingId) {
+  const existing = await input.findExistingUser(input.email);
+  if (existing) {
+    assertExistingAgentSeedUser(existing);
     await resetAgentPassword(input);
-    return existingId;
+    return existing.id;
   }
 
   try {
@@ -96,10 +114,11 @@ export async function upsertAgentCredential(input: {
     if (!isExistingUserError(error)) throw error;
   }
 
+  const raced = await input.findExistingUser(input.email);
+  if (!raced) throw new Error('Agent user was not created');
+  assertExistingAgentSeedUser(raced);
   await resetAgentPassword(input);
-  const userId = await input.findUserIdByEmail(input.email);
-  if (!userId) throw new Error('Agent user was not created');
-  return userId;
+  return raced.id;
 }
 
 async function resetAgentPassword(input: {

@@ -2,11 +2,15 @@ import { eq } from 'drizzle-orm';
 import { createAuth } from '@/lib/auth';
 import {
   AGENT_TEST_PROFILE,
+  AGENT_TEST_USERNAME,
+  assertExistingAgentSeedUser,
   readAgentEmail,
   readAgentPassword,
   upsertAgentCredential,
+  type ExistingAgentSeedUser,
 } from '@/lib/agent-credential';
 import { db } from '@/server/db';
+import { accounts } from '@/server/db/schema/auth';
 import { users } from '@/server/db/schema/users';
 
 export async function seedAgentUser(): Promise<void> {
@@ -26,12 +30,15 @@ export async function seedAgentUser(): Promise<void> {
     },
   });
 
+  const existing = await findExistingUser(email);
+  if (existing) assertExistingAgentSeedUser(existing);
+
   const userId = await upsertAgentCredential({
     auth: seedAuth,
     email,
     password,
     name: AGENT_TEST_PROFILE.display_name,
-    findUserIdByEmail: findUserIdByEmail,
+    findExistingUser: findExistingUser,
     userExists: userExists,
     clearResetToken: () => {
       resetToken = undefined;
@@ -42,13 +49,42 @@ export async function seedAgentUser(): Promise<void> {
   await applyAgentProfile(userId);
 }
 
-async function findUserIdByEmail(email: string): Promise<string | null> {
+async function findExistingUser(
+  email: string,
+): Promise<ExistingAgentSeedUser | null> {
   const rows = await db
-    .select({ id: users.id })
+    .select({ id: users.id, username: users.username })
     .from(users)
     .where(eq(users.email, email))
     .limit(1);
-  return rows[0]?.id ?? null;
+  return loadLinkedAccounts(rows[0]);
+}
+
+async function findExistingUserById(
+  id: string,
+): Promise<ExistingAgentSeedUser | null> {
+  const rows = await db
+    .select({ id: users.id, username: users.username })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+  return loadLinkedAccounts(rows[0]);
+}
+
+async function loadLinkedAccounts(
+  user:
+    | {
+        id: string;
+        username: string | null;
+      }
+    | undefined,
+): Promise<ExistingAgentSeedUser | null> {
+  if (!user) return null;
+  const linked = await db
+    .select({ providerId: accounts.providerId })
+    .from(accounts)
+    .where(eq(accounts.userId, user.id));
+  return { id: user.id, username: user.username, accounts: linked };
 }
 
 async function userExists(id: string): Promise<boolean> {
@@ -61,6 +97,17 @@ async function userExists(id: string): Promise<boolean> {
 }
 
 async function applyAgentProfile(userId: string) {
+  const current = await findExistingUserById(userId);
+  if (!current) throw new Error('Agent user was not created');
+  if (current.username && current.username !== AGENT_TEST_USERNAME) {
+    throw new Error(
+      `Refusing to seed: email belongs to a user that is not ${AGENT_TEST_USERNAME}`,
+    );
+  }
+  if (current.accounts.some((account) => account.providerId === 'google')) {
+    throw new Error('Refusing to seed: agent user has a linked Google account');
+  }
+
   const taken = await db
     .select({ id: users.id })
     .from(users)
