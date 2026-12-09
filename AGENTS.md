@@ -152,7 +152,7 @@ Neon `dev` is an empty, schema-only copy of production. Noel refreshes public NB
 SOURCE_DATABASE_URL='<production-url>' DEV_DATABASE_URL='<neon-dev-url>' npm run db:refresh-dev -- --yes
 ```
 
-`SOURCE_DATABASE_URL` is production and is used only for `SELECT`. `DEV_DATABASE_URL` is the Neon `dev` branch. The script does not read `DRIZZLE_DATABASE_URL` and does not print either URL. It refuses to run unless the target host is the dev endpoint `ep-polished-violet-a5z53va9` (pooled or direct) or `--target-host=<hostname>` matches the target, and unless `--yes` is passed.
+`SOURCE_DATABASE_URL` is production and is used only for `SELECT`. `DEV_DATABASE_URL` is the Neon `dev` branch. The script does not read `DRIZZLE_DATABASE_URL` and does not print either URL. It refuses to run unless the target host is the Neon dev endpoint (pooled or direct) or `--target-host=<hostname>` matches the target, and unless `--yes` is passed.
 
 Agents and CI never receive `SOURCE_DATABASE_URL` and must not run this script. Combine on the Raspberry Pi (`cicero-scripts`) still writes only to production.
 
