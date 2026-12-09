@@ -10,6 +10,8 @@ This repository is public. The rule covers PR titles and descriptions, commit me
 
 Never include secret values; env var setup steps or which environments a feature or flag is enabled in; database, branch, endpoint, or host identifiers; test account usernames or emails; details of auth, security guards, rate limits, or bypass conditions; or infrastructure details (servers, IPs, Pi, or Vercel/Neon project ids).
 
+No links to cursor.com agent runs or artifacts, and no agent ids. Put screenshots in the PR as uploaded images or leave them out.
+
 Keep PR descriptions to a short summary of what changed and why. Send setup and ops details to the maintainer privately, not into the repo.
 
 ## Stack

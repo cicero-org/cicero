@@ -16,6 +16,8 @@ Never include:
 - Details of auth, security guards, rate limits, or bypass conditions
 - Infrastructure details (servers, IPs, Pi, or Vercel/Neon project ids)
 
+No links to cursor.com agent runs or artifacts, and no agent ids. Put screenshots in the PR as uploaded images or leave them out.
+
 Keep PR descriptions to a short summary of what changed and why. Send setup and ops details to the maintainer privately, not into the repo.
 
 Same rule in `AGENTS.md`. Checklist item in `.github/pull_request_template.md`.

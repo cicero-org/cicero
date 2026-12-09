@@ -17,6 +17,7 @@
 - [ ] Env var changes: name only (no values or setup details); send setup notes to the maintainer privately
 - [ ] No secrets, .env, or credentials committed
 - [ ] No security-relevant setup details in the description, comments or docs (public repo).
+- [ ] No links to cursor.com agent runs or artifacts, and no agent ids. Put screenshots in the PR as uploaded images or leave them out.
 - [ ] Screenshots for UI changes
 - [ ] Preview checked
 
