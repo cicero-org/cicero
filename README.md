@@ -36,7 +36,7 @@ This repo is **Courtside**, the Next.js frontend. Player data, game stats, and s
 
 ## Prerequisites
 
-- Node.js 22.x (see `.nvmrc` / `package.json` `engines`)
+- Node.js 26.x (see `.nvmrc` / `package.json` `engines`)
 - A Google OAuth app (Client ID + Secret)
 - A [Neon](https://neon.tech) database
 - A [Better Auth](https://better-auth.com) secret

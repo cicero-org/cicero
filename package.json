@@ -119,6 +119,6 @@
     "react-dom": "19.0.0"
   },
   "engines": {
-    "node": "22.x"
+    "node": "26.x"
   }
 }
