@@ -23,6 +23,7 @@ This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scr
 - `npm run db:migrate` — `drizzle-kit migrate` (apply committed migrations). Locally this is the Neon `dev` database only. Agents must not run this.
 - `npm run db:push` — `drizzle-kit push`. Discouraged. Never use it against Neon `main`.
 - `npm run db:refresh-dev` — copy public NBA tables from production onto Neon `dev` (Noel, locally only)
+- `npm run seed:agent` — seed the agent test user.
 - `npm run studio` — Drizzle Studio
 - `npx tsc --noEmit` — typecheck
 - `npm run lint` — ESLint
@@ -45,6 +46,7 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 - `app/onboarding/layout.tsx` redirects already-onboarded users back to `/dashboard`.
 - `middleware.ts` handles cookie-based redirect for unauthed access; public paths are listed in a `PUBLIC_PATHS` set.
 - New users sign in with Google → Better Auth creates `users` row with `onboarding_status=false` → `/onboarding` form → `POST /api/users/complete-onboarding` flips the flag.
+- A dev-only agent test login exists and is disabled in production.
 
 ## DB conventions
 

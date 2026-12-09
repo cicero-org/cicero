@@ -83,6 +83,7 @@ describe('crawler files', () => {
         '/players',
         '/users',
         '/onboarding',
+        '/login/agent',
         '/api',
       ]),
     );

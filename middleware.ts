@@ -4,6 +4,7 @@ import { NextResponse, NextRequest } from 'next/server';
 const PUBLIC_PATHS = new Set([
   '/',
   '/login',
+  '/login/agent',
   '/about-us',
   '/learn',
   '/blog',
