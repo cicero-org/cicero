@@ -12,15 +12,18 @@
 - [ ] Pull request targets `staging` (a release pull request is the only `staging` → `main` pull request)
 - [ ] CI green (`CI` check: npm ci, lint, tsc --noEmit, npm test, build)
 - [ ] Tests added/updated when behavior changed
-- [ ] Migrations: new Drizzle migration if schema changed; old SQL untouched; no db:push against Neon main
-- [ ] Dev database only, via `DRIZZLE_DATABASE_URL`; no production credentials
-- [ ] Env var changes listed below (name + environment), no values
+- [ ] Migrations: new Drizzle migration if schema changed; old SQL untouched; agents do not push the schema
+- [ ] No production credentials
+- [ ] Env var changes: name only (no values or setup details); send setup notes to the maintainer privately
 - [ ] No secrets, .env, or credentials committed
+- [ ] No security-relevant setup details in the description, comments or docs (public repo).
 - [ ] Screenshots for UI changes
 - [ ] Preview checked
 
 ## Env var changes
-<!-- Name, target (production / preview / development), why. Blank if none. -->
+Name only (no values or setup details). Send setup notes to the maintainer privately.
+
+<!-- Blank if none. -->
 
 ## Preview notes
 <!-- What you checked, anything you couldn't test. -->

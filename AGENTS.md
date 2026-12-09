@@ -4,6 +4,14 @@ Web app where users invest in NBA players' "potential" — a score derived from 
 
 This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scripts`) is the data aggregator / PR Score pipeline. Courtside reads Combine-owned tables; it does not write them.
 
+## Public repo: disclose nothing security-relevant
+
+This repository is public. The rule covers PR titles and descriptions, commit messages, code comments, docs, tests, and issue or PR comments.
+
+Never include secret values; env var setup steps or which environments a feature or flag is enabled in; database, branch, endpoint, or host identifiers; test account usernames or emails; details of auth, security guards, rate limits, or bypass conditions; or infrastructure details (servers, IPs, Pi, or Vercel/Neon project ids).
+
+Keep PR descriptions to a short summary of what changed and why. Send setup and ops details to the maintainer privately, not into the repo.
+
 ## Stack
 
 - **Framework**: Next.js 15 (App Router, Turbopack, React 19)
@@ -20,9 +28,9 @@ This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scr
 - `npm run build` — production build
 - `npm test` — Vitest (`vitest run`)
 - `npm run generate` — `drizzle-kit generate` (create a migration from the schema diff)
-- `npm run db:migrate` — `drizzle-kit migrate` (apply committed migrations). Locally this is the Neon `dev` database only. Agents must not run this.
-- `npm run db:push` — `drizzle-kit push`. Discouraged. Never use it against Neon `main`.
-- `npm run db:refresh-dev` — copy public NBA tables from production onto Neon `dev` (Noel, locally only)
+- `npm run db:migrate` — apply committed migrations. Agents must not run this.
+- `npm run db:push` — discouraged. Agents must not run it.
+- `npm run db:refresh-dev` — maintainer only. Agents must not run this.
 - `npm run seed:agent` — seed the agent test user.
 - `npm run studio` — Drizzle Studio
 - `npx tsc --noEmit` — typecheck
@@ -37,16 +45,8 @@ npm ci
 npm run lint
 npx tsc --noEmit
 npm test
-DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
+npm run build
 ```
-
-## Auth model
-
-- All routes under `app/(main)/` require an authed + onboarded session. Layout-level gate in `app/(main)/layout.tsx` redirects to `/login` or `/onboarding`.
-- `app/onboarding/layout.tsx` redirects already-onboarded users back to `/dashboard`.
-- `middleware.ts` handles cookie-based redirect for unauthed access; public paths are listed in a `PUBLIC_PATHS` set.
-- New users sign in with Google → Better Auth creates `users` row with `onboarding_status=false` → `/onboarding` form → `POST /api/users/complete-onboarding` flips the flag.
-- A dev-only agent test login exists and is disabled in production.
 
 ## DB conventions
 
@@ -58,10 +58,10 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 - Schema change flow:
   1. Edit the schema.
   2. Run `npm run generate` and commit the new SQL. Never edit a committed file in `server/db/drizzle/*.sql`.
-  3. Apply it locally with `npm run db:migrate` against the Neon `dev` database only. Agents must not run `db:migrate`.
-  4. Open a pull request into `staging`. Merging to `staging` applies the migration to dev. A release merged to `main` applies it to production (`.github/workflows/db-migrate.yml`).
+  3. Agents must not run `db:migrate`. Migrations apply through the migrate workflow.
+  4. Open a pull request into `staging`.
 - Migrations must be backward-compatible: add columns and tables first, and remove them in a later release.
-- `npm run db:push` is discouraged. Never run it against Neon `main`.
+- `npm run db:push` is discouraged. Agents must not run it.
 
 ## Code conventions
 
@@ -112,57 +112,26 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 
 ## Don't touch
 
-- **`.env.local`** — do not read or write this file, and do not commit secrets, `.env`, or credentials. If env vars need to change, tell the user the name and environment; they edit values themselves.
-- **Production database** — do not point tools, `DRIZZLE_DATABASE_URL`, or scripts at Neon `main`. Noel is the only person who runs `npm run db:refresh-dev`, on his laptop. Agents and CI never set `SOURCE_DATABASE_URL`.
+- **`.env.local`** — do not read or write this file, and do not commit secrets, `.env`, or credentials. If an env var must change, tell the maintainer the name privately. No values or setup notes in the repo.
+- **Production database** — do not point tools, the database URL, or scripts at production. Agents must not run `npm run db:refresh-dev`.
 - **`server/db/drizzle/*.sql`** — never edit committed migrations. Generate a new one with `npm run generate`.
 - **`package-lock.json`** — let `npm install` manage it.
 
 ## Things to ask before doing
 
-- Any manual write to Neon `main` (`db:push`, or a migrate outside CI). Production migrations run only from the DB migrate workflow on `main`. Agents must not run `db:migrate`.
+- Any manual write to the production database, or a migrate outside CI. Production migrations run only from the DB migrate workflow. Agents must not run `db:migrate`.
 - Deleting or truncating user/auth tables.
 - Rotating secrets.
 - Pushes to shared branches (`main`, `staging`), force-push, or branch deletion.
 - Installing new top-level dependencies.
-
-## Environments
-
-| Environment | Branch | URL | Neon DB branch |
-|---|---|---|---|
-| Local / cloud agents | feature branch | `http://localhost:3000` | `dev` (never `main`) |
-| PR preview | PR branch | Vercel preview URL | per-PR Neon branch from the Neon–Vercel integration |
-| Staging | `staging` | `https://cicero-git-staging-noel-alfaros-projects.vercel.app` | `dev` |
-| Production | `main` | `https://cicero-coral.vercel.app` | `main` |
-
-**Env vars:**
-- Use only the dev database via `DRIZZLE_DATABASE_URL`. Never use production credentials, and never point `DRIZZLE_DATABASE_URL` at production Neon `main`. Local and cloud agents use the Neon `dev` branch. The staging deployment uses that same dev database.
-- Automatic migrations use GitHub environment secrets, not Vercel env vars. A push to `staging` uses environment `dev` and secret `DEV_DRIZZLE_DATABASE_URL`. A push to `main` uses environment `production` and secret `PROD_DRIZZLE_DATABASE_URL`. Store values in GitHub only.
-- Production secrets live only on the Vercel production target.
-- Previews and staging use a dev Google OAuth client, a unique `BETTER_AUTH_SECRET`, and dev Uploadthing creds.
-- `BETTER_AUTH_URL` matches its environment.
-- `trustedOrigins` in `lib/auth.ts`: production, localhost, and the staging/demo origin only. Never `https://*.vercel.app`.
-
-**Google OAuth:** Production and staging/demo callback URLs must be registered as authorized redirect URIs. A new fixed environment needs its callback URL in the Google Console and in `trustedOrigins`. Preview URLs are not added as wildcard origins.
-
-## Refreshing the dev database
-
-Neon `dev` is an empty, schema-only copy of production. Noel refreshes public NBA reference data onto it from his laptop:
-
-```bash
-SOURCE_DATABASE_URL='<production-url>' DEV_DATABASE_URL='<neon-dev-url>' npm run db:refresh-dev -- --yes
-```
-
-`SOURCE_DATABASE_URL` is production and is used only for `SELECT`. `DEV_DATABASE_URL` is the Neon `dev` branch. The script does not read `DRIZZLE_DATABASE_URL` and does not print either URL. It refuses to run unless the target host is the Neon dev endpoint (pooled or direct) or `--target-host=<hostname>` matches the target, and unless `--yes` is passed.
-
-Agents and CI never receive `SOURCE_DATABASE_URL` and must not run this script. Combine on the Raspberry Pi (`cicero-scripts`) still writes only to production.
 
 ## Branching
 
 Always branch off the latest `staging`. Name the branch `crt-XX-short-description` after the Linear ticket. Open the pull request into `staging`, never `main`. The only pull request that targets `main` is a release from `staging` to `main`.
 
 **Branches:**
-- `staging` — integration branch. Feature branches come off the latest `staging`, and feature pull requests merge here. Vercel deploys it to https://cicero-git-staging-noel-alfaros-projects.vercel.app using the Neon `dev` database.
-- `main` — production. Vercel Production deploys from `main`.
+- `staging` — integration branch. Feature branches come off the latest `staging`, and feature pull requests merge here.
+- `main` — production.
 - `crt-XX-short-description` — feature branch for Linear ticket CRT-XX.
 
 **Starting a new ticket:**
@@ -179,7 +148,7 @@ git checkout -b crt-XX-short-description
 - Put `Closes CRT-XX` in the PR body and fill `.github/pull_request_template.md`.
 - Noel reviews and merges when the `CI` check is green.
 - Before opening a pull request, run lint, typecheck, test, and build (see Verify before finishing).
-- Database access uses the dev database via `DRIZZLE_DATABASE_URL` only. Never use production credentials.
+- Never commit or publish production credentials.
 
 **Release:**
 - Run the Release workflow (`workflow_dispatch`) with a version such as `v0.46`. It opens or updates a pull request titled `Release v0.46` from `staging` into `main`. The body is `git log main..staging`.
