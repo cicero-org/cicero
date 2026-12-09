@@ -127,28 +127,3 @@ export type PlayerStats = z.infer<typeof playerStatsSchema>;
 export type PlayerAverages = z.infer<typeof playerAveragesSchema>;
 export type Player = z.infer<typeof playerSchema>;
 export type PrPricePoint = z.infer<typeof prPricePointSchema>;
-
-// ---- News ----
-
-export const newsArticleSchema = z.object({
-  title: z.string(),
-  url: z.string(),
-  source: z.string(),
-});
-export type NewsArticle = z.infer<typeof newsArticleSchema>;
-
-// ---- Team ----
-
-const teamSchema = z.object({
-  team_id: z.number(),
-  name: z.string(),
-  nickname: z.string(),
-  logo: z.string(),
-  city: z.string(),
-  abbreviation: z.string(),
-  state: z.string(),
-  year_founded: z.number(),
-});
-
-export { teamSchema };
-export type Team = z.infer<typeof teamSchema>;

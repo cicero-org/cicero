@@ -1,5 +1,4 @@
 import 'server-only';
-import { unstable_noStore as noStore } from 'next/cache';
 import { unstable_cache } from 'next/cache';
 import { players } from '@/server/db/schema/players';
 import { playerStats } from '@/server/db/schema/player_stats';
@@ -7,13 +6,9 @@ import { asc, eq } from 'drizzle-orm';
 import {
   playerSchema,
   Player,
-  NewsArticle,
-  newsArticleSchema,
   playerStatsSchema,
   PlayerStats,
 } from '@/lib/definitions';
-
-// import { BLACKLISTED_TERMS } from '@/config.js';
 
 import { db } from '@/server/db';
 import { playerAverages } from '@/server/db/schema/player_averages';
@@ -123,69 +118,4 @@ export const fetchPlayerStatsByID = async (
     console.error('Failed to fetch player stats data:', error);
     return [];
   }
-
-  // return db.select().from(playerStats).where(eq(playerStats.player_id, id));
 };
-
-export async function fetchNewsArticles(): Promise<NewsArticle[] | null> {
-  const url = 'https://nba-latest-news.p.rapidapi.com/articles?limit=10';
-  const options = {
-    method: 'GET',
-    headers: {
-      'X-RapidAPI-Key': process.env.RAPID_API_KEY!,
-      'X-RapidAPI-Host': 'nba-latest-news.p.rapidapi.com',
-    },
-  };
-  noStore();
-
-  try {
-    const response = await fetch(url, options);
-
-    // Check if the response is OK (status code 200-299)
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    // console.log("Fetched data: ", data);
-
-    // Assuming 'data' is an array of articles
-    return data.map((article: any) => newsArticleSchema.parse(article));
-  } catch (error) {
-    return null;
-    // console.error('Error fetching articles: ', error);
-    // throw new Error('Failed to fetch articles data.');
-  }
-}
-
-export async function FetchNewsArticlesByPlayerID(
-  first_name: string,
-  last_name: string,
-): Promise<NewsArticle[] | null> {
-  // console.log(first_name + last_name);
-  const url = `https://nba-latest-news.p.rapidapi.com/articles?player=${first_name.toLowerCase()}-${last_name.toLowerCase()}&limit=10`;
-  // console.log(url);
-  const options = {
-    method: 'GET',
-    headers: {
-      'X-RapidAPI-Key': process.env.RAPID_API_KEY!,
-      'X-RapidAPI-Host': 'nba-latest-news.p.rapidapi.com',
-    },
-  };
-  noStore();
-  try {
-    // console.log("Fetching Data");
-    const response = await fetch(url, options);
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    // console.log(data);
-    return data.map((article: any) => newsArticleSchema.parse(article));
-  } catch (error: any) {
-    // console.error('Error fetching articles: ', error);
-    // throw new Error('Failed to fetch articles data.');
-    return null;
-  }
-}
