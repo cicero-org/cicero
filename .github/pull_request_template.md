@@ -16,6 +16,7 @@
 - [ ] Dev database only, via `DRIZZLE_DATABASE_URL`; no production credentials
 - [ ] Env var changes listed below (name + environment), no values
 - [ ] No secrets, .env, or credentials committed
+- [ ] No security-relevant setup details in the description, comments or docs (public repo).
 - [ ] Screenshots for UI changes
 - [ ] Preview checked
 

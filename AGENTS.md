@@ -4,6 +4,14 @@ Web app where users invest in NBA players' "potential" — a score derived from 
 
 This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scripts`) is the data aggregator / PR Score pipeline. Courtside reads Combine-owned tables; it does not write them.
 
+## Public repo: disclose nothing security-relevant
+
+This repository is public. The rule covers PR titles and descriptions, commit messages, code comments, docs, tests, and issue or PR comments.
+
+Never include secret values; env var setup steps or which environments a feature or flag is enabled in; database, branch, endpoint, or host identifiers; test account usernames or emails; details of auth, security guards, rate limits, or bypass conditions; or infrastructure details (servers, IPs, Pi, or Vercel/Neon project ids).
+
+Keep PR descriptions to a short summary of what changed and why. Send setup and ops details to the maintainer privately, not into the repo.
+
 ## Stack
 
 - **Framework**: Next.js 15 (App Router, Turbopack, React 19)
