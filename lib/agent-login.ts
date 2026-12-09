@@ -1,6 +1,5 @@
 const PRODUCTION_HOST = 'cicero-coral.vercel.app';
 
-// Same Neon dev endpoint as scripts/refresh-dev-db.ts.
 const DEV_ENDPOINT_ID = 'ep-polished-violet-a5z53va9';
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
@@ -38,9 +37,6 @@ export function hostnameFromOrigin(value: string | undefined): string | null {
   }
 }
 
-// Preview deploys run with NODE_ENV=production. VERCEL_ENV separates them
-// from Production. Off Vercel, NODE_ENV=production keeps email sign-in off.
-// A production BETTER_AUTH_URL or SITE_URL forces it off too.
 export function isProductionDeployment(env: AgentLoginEnv): boolean {
   if (read(env, 'VERCEL_ENV') === 'production') return true;
 
@@ -87,7 +83,6 @@ export function isNeonDevHost(hostname: string): boolean {
   return label === DEV_ENDPOINT_ID || label === `${DEV_ENDPOINT_ID}-pooler`;
 }
 
-// Loopback or the Neon dev endpoint only. Any other host is refused.
 export function evaluateAgentSeedGuards(env: AgentLoginEnv): SeedGuardDecision {
   if (read(env, 'NODE_ENV') === 'production') {
     return { ok: false, reason: 'Refusing: NODE_ENV is production' };
@@ -115,6 +110,6 @@ export function evaluateAgentSeedGuards(env: AgentLoginEnv): SeedGuardDecision {
 
   return {
     ok: false,
-    reason: `Refusing: database host is not localhost or the Neon dev endpoint ${DEV_ENDPOINT_ID}`,
+    reason: 'Refusing: database host is not allowed',
   };
 }

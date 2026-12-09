@@ -120,8 +120,7 @@ describe('evaluateAgentSeedGuards', () => {
 
     expect(decision).toEqual({
       ok: false,
-      reason:
-        'Refusing: database host is not localhost or the Neon dev endpoint ep-polished-violet-a5z53va9',
+      reason: 'Refusing: database host is not allowed',
     });
     expect(JSON.stringify(decision)).not.toContain(password);
     expect(JSON.stringify(decision)).not.toContain('postgresql://');

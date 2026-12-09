@@ -23,7 +23,7 @@ This repo is **Courtside** (Next.js product UI). **Combine** (`bddiaz/cicero-scr
 - `npm run db:migrate` — `drizzle-kit migrate` (apply committed migrations). Locally this is the Neon `dev` database only. Agents must not run this.
 - `npm run db:push` — `drizzle-kit push`. Discouraged. Never use it against Neon `main`.
 - `npm run db:refresh-dev` — copy public NBA tables from production onto Neon `dev` (Noel, locally only)
-- `npm run seed:agent` — create or update the dev-only agent test user. Refuses production.
+- `npm run seed:agent` — seed the agent test user.
 - `npm run studio` — Drizzle Studio
 - `npx tsc --noEmit` — typecheck
 - `npm run lint` — ESLint
@@ -46,9 +46,7 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 - `app/onboarding/layout.tsx` redirects already-onboarded users back to `/dashboard`.
 - `middleware.ts` handles cookie-based redirect for unauthed access; public paths are listed in a `PUBLIC_PATHS` set.
 - New users sign in with Google → Better Auth creates `users` row with `onboarding_status=false` → `/onboarding` form → `POST /api/users/complete-onboarding` flips the flag.
-- Agent sign-in is `/login/agent` (local and staging only, `noindex`, not linked). Google stays the public sign-in. Email signup stays disabled. The seeded user is `agent-tester` and already onboarded.
-- Set `ENABLE_AGENT_LOGIN=true`, `AGENT_TEST_EMAIL`, and `AGENT_TEST_PASSWORD` in local `.env.local`, Cursor cloud agent secrets, and Vercel Preview. Never Vercel Production. The flag is also forced off when `VERCEL_ENV=production`, when `BETTER_AUTH_URL` or `SITE_URL` is the production host, or when `NODE_ENV=production` outside a Vercel preview.
-- `npm run seed:agent` creates or updates that user on the dev database. It refuses `NODE_ENV=production`, `VERCEL_ENV=production`, and any host that is not loopback or the Neon dev endpoint. It also refuses an existing email unless that user is already `agent-tester` and has no linked Google account. Run it again to rotate the password. Never commit the values.
+- A dev-only agent test login exists and is disabled in production.
 
 ## DB conventions
 
@@ -142,7 +140,6 @@ DRIZZLE_DATABASE_URL=postgresql://ci@127.0.0.1/dummy npm run build
 - Production secrets live only on the Vercel production target.
 - Previews and staging use a dev Google OAuth client, a unique `BETTER_AUTH_SECRET`, and dev Uploadthing creds.
 - `BETTER_AUTH_URL` matches its environment.
-- `ENABLE_AGENT_LOGIN`, `AGENT_TEST_EMAIL`, and `AGENT_TEST_PASSWORD`: local `.env.local`, Cursor cloud agent secrets, and Vercel Preview. Never Vercel Production.
 - `trustedOrigins` in `lib/auth.ts`: production, localhost, and the staging/demo origin only. Never `https://*.vercel.app`.
 
 **Google OAuth:** Production and staging/demo callback URLs must be registered as authorized redirect URIs. A new fixed environment needs its callback URL in the Google Console and in `trustedOrigins`. Preview URLs are not added as wildcard origins.
