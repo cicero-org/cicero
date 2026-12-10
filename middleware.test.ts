@@ -8,8 +8,8 @@ function middlewareRuns(pathname: string): boolean {
   return new RegExp(`^${matcher}$`).test(pathname);
 }
 
-function locationOf(pathname: string): string | null {
-  const response = middleware(
+async function locationOf(pathname: string): Promise<string | null> {
+  const response = await middleware(
     new NextRequest(`https://cicero-coral.vercel.app${pathname}`),
   );
   return response.headers.get('location');
@@ -22,20 +22,23 @@ describe('crawler middleware', () => {
     expect(middlewareRuns('/dashboard')).toBe(true);
   });
 
-  it('serves crawler files without a login redirect', () => {
-    expect(locationOf('/robots.txt')).toBeNull();
-    expect(locationOf('/sitemap.xml')).toBeNull();
+  it('serves crawler files without a login redirect', async () => {
+    expect(await locationOf('/robots.txt')).toBeNull();
+    expect(await locationOf('/sitemap.xml')).toBeNull();
   });
 
-  it('leaves /login/agent public so the page can 404 when the flag is off', () => {
-    expect(locationOf('/login/agent')).toBeNull();
+  it('leaves /login/agent public so the page can 404 when the flag is off', async () => {
+    expect(await locationOf('/login/agent')).toBeNull();
   });
 
-  it('still redirects signed-in routes when there is no session', () => {
-    expect(locationOf('/dashboard')).toBe(
+  it('still redirects signed-in routes when there is no session', async () => {
+    expect(await locationOf('/dashboard')).toBe(
       'https://cicero-coral.vercel.app/login',
     );
-    expect(locationOf('/api/users/complete-onboarding')).toBe(
+    expect(await locationOf('/api/users/complete-onboarding')).toBe(
+      'https://cicero-coral.vercel.app/login',
+    );
+    expect(await locationOf('/players/not-an-id')).toBe(
       'https://cicero-coral.vercel.app/login',
     );
   });

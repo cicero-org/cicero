@@ -89,7 +89,7 @@ export async function fetchPlayerDataByID(id: number): Promise<Player | null> {
     });
   } catch (error) {
     console.error('Failed to parse player data:', error);
-    return null;
+    throw error;
   }
 }
 
