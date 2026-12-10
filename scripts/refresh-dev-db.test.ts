@@ -19,6 +19,8 @@ import {
   isDevEndpointHost,
   keysetSelectSql,
   ORPHAN_PRODUCTION_NOTE,
+  formatRefreshCount,
+  refreshCountError,
   orphanKeysFor,
   parseArgs,
   partitionCopyTables,
@@ -388,12 +390,28 @@ describe('copy SQL', () => {
   });
 
   it('pages by primary key or ctid', () => {
-    expect(
-      keysetSelectSql('public', 'players', columns, [columns[0]!], 400),
-    ).toContain('WHERE ($1::text IS NULL) OR "id" > $1::integer');
-    expect(ctidSelectSql('public', 'cicero_scores', columns, 400)).toContain(
-      'ctid > $1::tid',
+    const keyset = keysetSelectSql(
+      'public',
+      'players',
+      columns,
+      [columns[0]!],
+      400,
     );
+    expect(keyset).toContain(
+      'WHERE ($1::text IS NULL) OR "src"."id" > $1::integer',
+    );
+    expect(keyset).toContain('ORDER BY "src"."id"');
+    expect(keyset).toContain('"src"."id"::text');
+    expect(keyset).not.toMatch(/ORDER BY "id"/);
+    const composite = keysetSelectSql('public', 'players', columns, columns, 10);
+    expect(composite).toContain(
+      '("src"."id", "src"."TEAM_ID") > ($1::integer, $2::integer)',
+    );
+    expect(composite).toContain('ORDER BY "src"."id", "src"."TEAM_ID"');
+    const ctid = ctidSelectSql('public', 'cicero_scores', columns, 400);
+    expect(ctid).toContain('"src"."ctid" > $1::tid');
+    expect(ctid).toContain('ORDER BY "src"."ctid"');
+    expect(ctid).not.toMatch(/ORDER BY ctid\b/);
     expect(() =>
       keysetSelectSql(
         'public',
@@ -409,6 +427,31 @@ describe('copy SQL', () => {
         10,
       ),
     ).toThrow(/unsafe Postgres type/i);
+  });
+
+  it('accepts matching row counts and fails a short copy', () => {
+    expect(
+      refreshCountError([
+        { table: 'players', source: 8, target: 8, skipped: 0 },
+        { table: 'player_stats', source: 10, target: 8, skipped: 2 },
+      ]),
+    ).toBeNull();
+    expect(
+      formatRefreshCount({
+        table: 'players',
+        source: 8,
+        target: 4,
+        skipped: 0,
+      }),
+    ).toBe('players: source 8, target 4, skipped 0');
+    const message = refreshCountError([
+      { table: 'teams', source: 31, target: 31, skipped: 0 },
+      { table: 'players', source: 8, target: 4, skipped: 0 },
+      { table: 'cicero_scores', source: 12, target: 12, skipped: 1 },
+    ]);
+    expect(message).toMatch(/players: source 8, target 4, skipped 0/);
+    expect(message).toMatch(/cicero_scores: source 12, target 12, skipped 1/);
+    expect(message).not.toMatch(/teams/);
   });
 
   it('refuses writes against the source database', () => {

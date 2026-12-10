@@ -749,6 +749,25 @@ export function formatMissingParentIds(
   return `Example missing ${parent} ids: ${ids.join(', ')}`;
 }
 
+export type RefreshCount = {
+  table: string;
+  source: number;
+  target: number;
+  skipped: number;
+};
+
+export function formatRefreshCount(row: RefreshCount): string {
+  return `${row.table}: source ${row.source}, target ${row.target}, skipped ${row.skipped}`;
+}
+
+export function refreshCountError(
+  rows: readonly RefreshCount[],
+): string | null {
+  const bad = rows.filter((row) => row.source !== row.target + row.skipped);
+  if (bad.length === 0) return null;
+  return `Refresh row counts do not match: ${bad.map(formatRefreshCount).join('; ')}`;
+}
+
 export function referencedColumnsOf(
   table: string,
   foreignKeys: readonly ForeignKey[],
@@ -960,7 +979,7 @@ async function readSource(
 async function readSourceArrays(
   client: SqlClient,
   text: string,
-  values?: unknown[],
+  values?: readonly unknown[],
 ): Promise<unknown[][]> {
   assertSourceSql(text);
   const result = await client.query({
@@ -1147,8 +1166,20 @@ async function restoreForeignKeys(
   }
 }
 
-function selectList(columns: readonly PlannedColumn[]): string {
-  return columns.map((column) => `${quoteIdent(column.name)}::text`).join(', ');
+const PAGE_ALIAS = 'src';
+
+function selectList(
+  columns: readonly PlannedColumn[],
+  alias?: string,
+): string {
+  const prefix = alias ? `${quoteIdent(alias)}.` : '';
+  return columns
+    .map((column) => `${prefix}${quoteIdent(column.name)}::text`)
+    .join(', ');
+}
+
+function qualifiedName(name: string): string {
+  return `${quoteIdent(PAGE_ALIAS)}.${quoteIdent(name)}`;
 }
 
 export function keysetSelectSql(
@@ -1162,8 +1193,8 @@ export function keysetSelectSql(
     throw new Error('Refusing an invalid page size');
   }
   if (key.length === 0) throw new Error(`No key columns for ${table}`);
-  const selected = selectList(columns);
-  const order = key.map((column) => quoteIdent(column.name)).join(', ');
+  const selected = selectList(columns, PAGE_ALIAS);
+  const order = key.map((column) => qualifiedName(column.name)).join(', ');
   const compared = key
     .map((column, index) => {
       assertFormatType(column.formatType);
@@ -1172,10 +1203,10 @@ export function keysetSelectSql(
     .join(', ');
   const left =
     key.length === 1
-      ? quoteIdent(key[0]?.name ?? '')
-      : `(${key.map((column) => quoteIdent(column.name)).join(', ')})`;
+      ? qualifiedName(key[0]?.name ?? '')
+      : `(${key.map((column) => qualifiedName(column.name)).join(', ')})`;
   const right = key.length === 1 ? compared : `(${compared})`;
-  return `SELECT ${selected} FROM ${quoteIdent(schema)}.${quoteIdent(table)} WHERE ($1::text IS NULL) OR ${left} > ${right} ORDER BY ${order} LIMIT ${limit}`;
+  return `SELECT ${selected} FROM ${quoteIdent(schema)}.${quoteIdent(table)} ${quoteIdent(PAGE_ALIAS)} WHERE ($1::text IS NULL) OR ${left} > ${right} ORDER BY ${order} LIMIT ${limit}`;
 }
 
 export function ctidSelectSql(
@@ -1187,7 +1218,8 @@ export function ctidSelectSql(
   if (!Number.isInteger(limit) || limit < 1) {
     throw new Error('Refusing an invalid page size');
   }
-  return `SELECT ctid::text, ${selectList(columns)} FROM ${quoteIdent(schema)}.${quoteIdent(table)} WHERE ($1::text IS NULL) OR ctid > $1::tid ORDER BY ctid LIMIT ${limit}`;
+  const ctid = qualifiedName('ctid');
+  return `SELECT ${ctid}::text, ${selectList(columns, PAGE_ALIAS)} FROM ${quoteIdent(schema)}.${quoteIdent(table)} ${quoteIdent(PAGE_ALIAS)} WHERE ($1::text IS NULL) OR ${ctid} > $1::tid ORDER BY ${ctid} LIMIT ${limit}`;
 }
 
 function pageCursorValue(value: unknown, table: string): string {
@@ -1195,6 +1227,81 @@ function pageCursorValue(value: unknown, table: string): string {
     throw new Error(`Paging key for ${table} was empty`);
   }
   return value;
+}
+
+function usesCtidPaging(
+  columns: readonly PlannedColumn[],
+  key: readonly PlannedColumn[],
+): boolean {
+  return (
+    key.length === 0 ||
+    key.some(
+      (column) => !columns.some((planned) => planned.name === column.name),
+    )
+  );
+}
+
+function sourcePageParams(
+  useCtid: boolean,
+  key: readonly PlannedColumn[],
+  cursor: readonly string[] | null,
+): unknown[] {
+  if (useCtid) return [cursor?.[0] ?? null];
+  return [...(cursor ?? key.map(() => null))];
+}
+
+function nextSourceCursor(
+  table: string,
+  columns: readonly PlannedColumn[],
+  key: readonly PlannedColumn[],
+  useCtid: boolean,
+  lastRow: readonly unknown[],
+): string[] {
+  if (useCtid) return [pageCursorValue(lastRow[0], table)];
+  return key.map((column) => {
+    const index = columns.findIndex((item) => item.name === column.name);
+    return pageCursorValue(lastRow[index], table);
+  });
+}
+
+export async function readSourcePages(
+  query: (sql: string, params: readonly unknown[]) => Promise<unknown[][]>,
+  table: string,
+  columns: readonly PlannedColumn[],
+  key: readonly PlannedColumn[],
+  limit: number,
+  onPage: (dataRows: unknown[][]) => Promise<void>,
+): Promise<void> {
+  const useCtid = usesCtidPaging(columns, key);
+  let cursor: string[] | null = null;
+  for (;;) {
+    const statement = useCtid
+      ? ctidSelectSql('public', table, columns, limit)
+      : keysetSelectSql('public', table, columns, key, limit);
+    const fetched = await query(
+      statement,
+      sourcePageParams(useCtid, key, cursor),
+    );
+    if (fetched.length === 0) break;
+    const dataRows = useCtid ? fetched.map((row) => row.slice(1)) : fetched;
+    await onPage(dataRows);
+    if (fetched.length < limit) break;
+    const next = nextSourceCursor(
+      table,
+      columns,
+      key,
+      useCtid,
+      fetched[fetched.length - 1] ?? [],
+    );
+    const previous: string[] | null = cursor;
+    if (
+      previous &&
+      next.every((value, index) => value === previous[index])
+    ) {
+      throw new Error(`Paging did not advance for ${table}`);
+    }
+    cursor = next;
+  }
 }
 
 async function loadPrimaryKey(
@@ -1238,56 +1345,36 @@ async function copyTable(
   );
 
   const size = batchSizeFor(columns.length + key.length);
-  const useCtid =
-    key.length === 0 ||
-    key.some(
-      (column) => !columns.some((planned) => planned.name === column.name),
-    );
   let loaded = 0;
   let skipped = 0;
   const missing = new Map<string, string[]>();
-  let cursor: string[] | null = null;
 
-  for (;;) {
-    const statement = useCtid
-      ? ctidSelectSql('public', table, columns, size)
-      : keysetSelectSql('public', table, columns, key, size);
-    const params = useCtid
-      ? [cursor?.[0] ?? null]
-      : (cursor ?? key.map(() => null));
-    const fetched = await readSourceArrays(source, statement, params);
-    if (fetched.length === 0) break;
-    const dataRows = useCtid ? fetched.map((row) => row.slice(1)) : fetched;
-    const filtered = filterOrphanRows(
-      dataRows,
-      columns,
-      refs,
-      copy.loadedParents,
-    );
-    await insertRows(target, 'public', table, columns, filtered.kept);
-    rememberLoadedParentKeys(
-      copy.loadedParents,
-      table,
-      columns,
-      filtered.kept,
-      recordColumns,
-    );
-    loaded += filtered.kept.length;
-    skipped += filtered.skipped;
-    mergeOrphanSkips(missing, filtered.missing);
-    if (fetched.length < size) break;
-    const last = fetched[fetched.length - 1] ?? [];
-    const next = useCtid
-      ? [pageCursorValue(last[0], table)]
-      : key.map((column) => {
-          const index = columns.findIndex((item) => item.name === column.name);
-          return pageCursorValue(last[index], table);
-        });
-    if (cursor && next.every((value, index) => value === cursor?.[index])) {
-      throw new Error(`Paging did not advance for ${table}`);
-    }
-    cursor = next;
-  }
+  await readSourcePages(
+    (statement, params) => readSourceArrays(source, statement, params),
+    table,
+    columns,
+    key,
+    size,
+    async (dataRows) => {
+      const filtered = filterOrphanRows(
+        dataRows,
+        columns,
+        refs,
+        copy.loadedParents,
+      );
+      await insertRows(target, 'public', table, columns, filtered.kept);
+      rememberLoadedParentKeys(
+        copy.loadedParents,
+        table,
+        columns,
+        filtered.kept,
+        recordColumns,
+      );
+      loaded += filtered.kept.length;
+      skipped += filtered.skipped;
+      mergeOrphanSkips(missing, filtered.missing);
+    },
+  );
 
   await resetSequences(target, 'public', table, columns);
   return {
@@ -1381,6 +1468,12 @@ async function baselineMigrations(
     }
 
     const copied = await withTransaction(source, 'read-only', async () => {
+      const sourceCount = await countRows(
+        source,
+        MIGRATIONS_SCHEMA,
+        MIGRATIONS_TABLE,
+        true,
+      );
       const rows = await readSourceArrays(
         source,
         `SELECT ${selectList(columns)} FROM ${quoteIdent(MIGRATIONS_SCHEMA)}.${quoteIdent(MIGRATIONS_TABLE)} ORDER BY 1`,
@@ -1392,6 +1485,21 @@ async function baselineMigrations(
         columns,
         rows,
       );
+      const targetCount = await countRows(
+        target,
+        MIGRATIONS_SCHEMA,
+        MIGRATIONS_TABLE,
+        false,
+      );
+      const report: RefreshCount = {
+        table: `${MIGRATIONS_SCHEMA}.${MIGRATIONS_TABLE}`,
+        source: sourceCount,
+        target: targetCount,
+        skipped: 0,
+      };
+      console.log(formatRefreshCount(report));
+      const mismatch = refreshCountError([report]);
+      if (mismatch) throw new Error(mismatch);
       return rows.length;
     });
     await resetSequences(target, MIGRATIONS_SCHEMA, MIGRATIONS_TABLE, columns);
@@ -1536,6 +1644,7 @@ async function copyReferenceData(
       );
       await writeTarget(target, truncateSql(partition.included));
       const loadedParents = new Map<string, Map<string, Set<string>>>();
+      const skippedByTable = new Map<string, number>();
       let skippedOrphans = false;
       for (const table of partition.included) {
         const columns = plans.get(table);
@@ -1547,6 +1656,7 @@ async function copyReferenceData(
           copiedTables: partition.included,
           loadedParents,
         });
+        skippedByTable.set(table, copied.skipped);
         console.log(
           formatTableLoadLine(
             table,
@@ -1563,6 +1673,20 @@ async function copyReferenceData(
         }
       }
       if (skippedOrphans) console.log(ORPHAN_PRODUCTION_NOTE);
+      console.log('Row counts:');
+      const counts: RefreshCount[] = [];
+      for (const table of partition.included) {
+        const row: RefreshCount = {
+          table,
+          source: await countRows(source, 'public', table, true),
+          target: await countRows(target, 'public', table, false),
+          skipped: skippedByTable.get(table) ?? 0,
+        };
+        counts.push(row);
+        console.log(formatRefreshCount(row));
+      }
+      const mismatch = refreshCountError(counts);
+      if (mismatch) throw new Error(mismatch);
       await restoreForeignKeys(target, detached);
       restored = detached.length;
     }),
@@ -1570,11 +1694,6 @@ async function copyReferenceData(
 
   if (restored > 0) {
     console.log(`External foreign keys restored: ${restored}`);
-  }
-  console.log('Row counts:');
-  for (const table of partition.included) {
-    const count = await countRows(target, 'public', table, false);
-    console.log(`${table}: ${count}`);
   }
 }
 

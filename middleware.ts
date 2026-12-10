@@ -1,3 +1,4 @@
+import { neon } from '@neondatabase/serverless';
 import { getSessionCookie } from 'better-auth/cookies';
 import { NextResponse, NextRequest } from 'next/server';
 
@@ -19,7 +20,32 @@ const PUBLIC_API_PREFIXES = [
   '/api/search',
 ];
 
-export default function middleware(req: NextRequest) {
+const PLAYER_PATH = /^\/players\/([^/]+)$/;
+const MISSING_PLAYER_PATH = '/player-not-found';
+
+function playerIdFromPath(pathname: string): number | null | undefined {
+  const match = pathname.match(PLAYER_PATH);
+  if (!match?.[1]) return undefined;
+  const playerId = Number(match[1]);
+  return Number.isInteger(playerId) ? playerId : null;
+}
+
+function missingPlayerResponse(req: NextRequest) {
+  // The player page streams notFound() after the status is already 200.
+  return NextResponse.rewrite(new URL(MISSING_PLAYER_PATH, req.url), {
+    status: 404,
+  });
+}
+
+async function playerRowExists(id: number): Promise<boolean> {
+  const databaseUrl = process.env.DRIZZLE_DATABASE_URL;
+  if (!databaseUrl) return true;
+  const sql = neon(databaseUrl);
+  const rows = await sql`SELECT id FROM players WHERE id = ${id} LIMIT 1`;
+  return rows.length > 0;
+}
+
+export default async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p))) {
@@ -33,6 +59,17 @@ export default function middleware(req: NextRequest) {
   const sessionCookie = getSessionCookie(req);
   if (!sessionCookie) {
     return NextResponse.redirect(new URL('/login', req.url));
+  }
+
+  const playerId = playerIdFromPath(pathname);
+  if (playerId === null) return missingPlayerResponse(req);
+  if (typeof playerId === 'number') {
+    try {
+      if (!(await playerRowExists(playerId))) return missingPlayerResponse(req);
+    } catch {
+      console.error('Player lookup failed');
+      return NextResponse.next();
+    }
   }
 
   return NextResponse.next();
