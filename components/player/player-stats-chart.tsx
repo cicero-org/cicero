@@ -63,7 +63,7 @@ export function PlayerStatsChart({
   const percentageDifference =
     averageScore === 0 ? 0 : (scoreDifference / averageScore) * 100;
 
-  const chartData = priceSeries.map((point) => {
+  const chartData = priceSeries.map((point, index) => {
     const isDNP = Boolean(
       point.comment?.includes('DNP') || point.comment?.includes('DND'),
     );
@@ -79,7 +79,8 @@ export function PlayerStatsChart({
       opp: point.opp,
       game_result: point.gameResult,
       min: point.min,
-      pointKey: point.statsId ?? `${point.at.toISOString()}-${point.score}`,
+      // Two quotes can match one box score, so statsId is not unique.
+      pointKey: index,
     };
   });
 

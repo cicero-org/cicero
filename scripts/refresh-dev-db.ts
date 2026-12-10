@@ -1582,7 +1582,7 @@ function configureNeon(): void {
   const Socket = globalThis.WebSocket;
   if (!Socket) {
     throw new Error(
-      'This script needs the Node.js 22 WebSocket global to reach Neon',
+      'This script needs the Node.js WebSocket global to reach Neon',
     );
   }
   neonConfig.webSocketConstructor = Socket;

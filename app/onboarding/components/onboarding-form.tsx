@@ -106,7 +106,7 @@ const formSchema = z
       .nullable(),
     social_platform: z
       .enum(socialPlatforms, {
-        errorMap: () => ({ message: 'Please select a social media platform.' }),
+        error: 'Please select a social media platform.',
       })
       .optional()
       .nullable(),
@@ -121,7 +121,7 @@ const formSchema = z
       .optional()
       .nullable(),
     age: z.coerce
-      .number({ invalid_type_error: 'Age must be a number.' })
+      .number({ error: 'Age must be a number.' })
       .int('Age must be a whole number.')
       .positive('Age must be a positive number.')
       .min(13, 'You must be at least 13 years old.')
@@ -145,7 +145,8 @@ const formSchema = z
     },
   );
 
-export type OnboardingFormValues = z.infer<typeof formSchema>;
+export type OnboardingFormInput = z.input<typeof formSchema>;
+export type OnboardingFormValues = z.output<typeof formSchema>;
 
 export default function OnboardingForm({
   userId,
@@ -167,7 +168,7 @@ export default function OnboardingForm({
 
   const router = useRouter();
 
-  const form = useForm<OnboardingFormValues>({
+  const form = useForm<OnboardingFormInput, unknown, OnboardingFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       username: '',
@@ -246,7 +247,7 @@ export default function OnboardingForm({
     return () => controller.abort();
   }, [debouncedUsername, form]);
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+  const onSubmit = async (values: OnboardingFormValues) => {
     setSubmissionStatus({ type: 'loading' });
     try {
       const payload = { ...values };
@@ -270,7 +271,7 @@ export default function OnboardingForm({
   };
 
   const handleNextStep = async () => {
-    let fieldsToValidate: (keyof OnboardingFormValues)[] = [];
+    let fieldsToValidate: (keyof OnboardingFormInput)[] = [];
     if (step === 1) fieldsToValidate = ['username', 'picture'];
     if (step === 2)
       fieldsToValidate = ['social_handle', 'social_platform', 'age'];

@@ -15,6 +15,7 @@ export const DISALLOWED_PATHS = [
   '/players',
   '/users',
   '/onboarding',
+  '/login/agent',
   '/api',
 ] as const;
 

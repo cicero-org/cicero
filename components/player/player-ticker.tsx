@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { CardHeader } from '@/components/ui/card';
-import NumberFlow from '@number-flow/react';
+import NumberFlow, { continuous } from '@number-flow/react';
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import { ComingSoonButton } from '@/components/coming-soon';
 import type { PrPricePoint } from '@/lib/definitions';
@@ -25,7 +25,7 @@ const PlayerTicker = ({
   return (
     <div className="flex w-full flex-col items-center justify-center gap-3 md:gap-1">
       <CardHeader className="p-0 text-center text-8xl font-bold md:text-6xl">
-        <NumberFlow continuous={true} value={displayScore} />
+        <NumberFlow plugins={[continuous]} value={displayScore} />
         <div className="text-muted-foreground text-sm">PR price</div>
         {isMock ? (
           <div className="text-muted-foreground text-xs font-normal">Mock</div>

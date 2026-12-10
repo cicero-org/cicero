@@ -7,14 +7,17 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { CustomUpload } from '@/components/profile/custom-upload';
-import { OnboardingFormValues } from '@/app/onboarding/components/onboarding-form';
+import {
+  OnboardingFormInput,
+  OnboardingFormValues,
+} from '@/app/onboarding/components/onboarding-form';
 import { UseFormReturn } from 'react-hook-form';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import AvailabilityBadge from '@/components/auth/availability-badge';
 
 interface StepOneProps {
-  form: UseFormReturn<OnboardingFormValues>;
+  form: UseFormReturn<OnboardingFormInput, unknown, OnboardingFormValues>;
   isUsernameAvailable: 'true' | 'false' | 'loading' | 'null';
   onNext: () => void;
   onUsernameChange: (value: string) => void;

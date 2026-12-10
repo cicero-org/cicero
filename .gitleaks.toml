@@ -1,0 +1,4 @@
+# Default rules only. Add an allowlist entry after a finding is confirmed
+# as a false positive — do not allowlist a real credential.
+[extend]
+useDefault = true

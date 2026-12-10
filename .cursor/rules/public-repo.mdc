@@ -1,0 +1,23 @@
+---
+description: Public repo — disclose nothing security-relevant in PRs, commits, comments, docs, or tests
+alwaysApply: true
+---
+
+# Public repo: disclose nothing security-relevant
+
+This repository is public. The rule covers PR titles and descriptions, commit messages, code comments, docs, tests, and issue or PR comments.
+
+Never include:
+
+- Secret values
+- Env var setup steps, or which environments a feature or flag is enabled in
+- Database, branch, endpoint, or host identifiers
+- Test account usernames or emails
+- Details of auth, security guards, rate limits, or bypass conditions
+- Infrastructure details (servers, IPs, Pi, or Vercel/Neon project ids)
+
+No links to cursor.com agent runs or artifacts, and no agent ids. Put screenshots in the PR as uploaded images or leave them out.
+
+Keep PR descriptions to a short summary of what changed and why. Send setup and ops details to the maintainer privately, not into the repo.
+
+Same rule in `AGENTS.md`. Checklist item in `.github/pull_request_template.md`.
