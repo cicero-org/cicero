@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { notFound } from 'next/navigation';
 import {
   PlayerDetailsStaticSkeleton,
   PlayerStatsChartSkeleton,
@@ -17,15 +18,11 @@ export default async function PlayerDetailsPage({
   const { id } = await params;
   const playerId = Number(id);
 
-  if (isNaN(playerId)) {
-    return <InvalidPlayerIdError />;
-  }
+  if (!Number.isInteger(playerId)) notFound();
 
   const player = await fetchPlayerDataByID(playerId);
 
-  if (!player) {
-    return <PlayerNotFoundError />;
-  }
+  if (!player) notFound();
 
   const priceSeries = player.pr_price_series ?? [];
 
@@ -42,24 +39,6 @@ export default async function PlayerDetailsPage({
       <Suspense fallback={<PlayerActionBarSkeleton />}>
         <PlayerActionBar averages={player.averages} />
       </Suspense>
-    </div>
-  );
-}
-
-function InvalidPlayerIdError() {
-  return (
-    <div className="flex flex-col content-center justify-center">
-      <h1 className="text-4xl font-bold">Invalid Player ID 🫠</h1>
-    </div>
-  );
-}
-
-function PlayerNotFoundError() {
-  return (
-    <div className="flex flex-col content-center justify-center">
-      <h1 className="text-4xl font-bold">
-        Technical Foul! Player not found. 🫠
-      </h1>
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 const Watchlist = async () => {
   return (
-    <Card className="flex grow flex-col md:col-span-5 lg:col-span-6">
+    <Card className="flex min-w-0 grow flex-col md:col-span-5 lg:col-span-6">
       <CardHeader>
         <CardTitle className="text-3xl font-bold">My Portfolio</CardTitle>
       </CardHeader>

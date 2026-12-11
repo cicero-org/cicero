@@ -63,6 +63,8 @@ jobs:
         run: npm run lint
       - name: typecheck
         run: npx tsc --noEmit
+      - name: Install PostgreSQL
+        run: sudo apt-get update && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y postgresql
       - name: test
         run: npm test
       - name: build
