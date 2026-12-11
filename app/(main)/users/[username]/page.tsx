@@ -57,9 +57,9 @@ export default async function Page({
   return (
     <>
       {/* <div className="flex w-full flex-col gap-2 md:flex-row"> */}
-      <div className="flex h-fit w-full flex-col gap-2 md:grid md:grid-cols-8 md:grid-rows-[350px_1fr_300px] lg:grid-rows-[350px_1fr_250px]">
-        <Card className="bg-card text-card-foreground col-span-1 flex w-full flex-col items-center justify-start gap-0 rounded-xl border shadow-xs md:col-span-3 lg:col-span-2">
-          <CardHeader className="flex w-full flex-col items-center justify-center gap-0 pb-0">
+      <div className="flex h-fit w-full min-w-0 flex-col gap-2 md:grid md:grid-cols-8">
+        <Card className="bg-card text-card-foreground col-span-1 flex w-full min-w-0 flex-col items-center justify-start gap-0 rounded-xl border shadow-xs md:col-span-3 lg:col-span-2">
+          <CardHeader className="flex w-full min-w-0 flex-col items-center justify-center gap-0 pb-0">
             <div className="relative flex h-[125px] w-[125px]">
               <Image
                 src={user.picture ?? defaultImage}
@@ -71,9 +71,13 @@ export default async function Page({
               />
             </div>
 
-            <div className="flex w-full flex-col items-start">
-              <CardTitle className="text-2xl">{user.display_name}</CardTitle>
-              <CardDescription>@{user.username}</CardDescription>
+            <div className="flex w-full min-w-0 flex-col items-start">
+              <CardTitle className="w-full min-w-0 text-2xl wrap-break-word">
+                {user.display_name}
+              </CardTitle>
+              <CardDescription className="w-full min-w-0 wrap-break-word">
+                @{user.username}
+              </CardDescription>
               <span
                 className={`bg-muted text-muted-foreground mt-1 rounded-sm px-1.5 py-0.5 text-xs ${followsYou ? 'visible' : 'invisible'}`}
               >
@@ -81,8 +85,8 @@ export default async function Page({
               </span>
             </div>
           </CardHeader>
-          <CardContent className="flex w-full grow flex-col justify-evenly gap-4">
-            <div className="flex gap-4 text-sm">
+          <CardContent className="flex w-full min-w-0 grow flex-col justify-evenly gap-4">
+            <div className="flex min-w-0 flex-wrap gap-4 text-sm wrap-break-word">
               <span>
                 <span className="font-semibold">{followerCount}</span>{' '}
                 <span className="text-muted-foreground">Followers</span>
@@ -94,12 +98,12 @@ export default async function Page({
             </div>
             <ProfileAbout user={user} />
             {viewingOwnProfile ? (
-              <div className="flex justify-between gap-1">
+              <div className="flex min-w-0 justify-between gap-1">
                 <EditProfileDialog user={user} />
                 <UserSettings user={user} />
               </div>
             ) : (
-              <div className="flex justify-between gap-1">
+              <div className="flex min-w-0 justify-between gap-1">
                 <FollowButton
                   followeeId={user.id}
                   initialIsFollowing={isFollowingUser}
