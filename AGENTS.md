@@ -153,10 +153,9 @@ git checkout -b crt-XX-short-description
 - Never commit or publish production credentials.
 
 **Release:**
-- Run the Release workflow (`workflow_dispatch`) with a version such as `v0.46`. It opens or updates a pull request titled `Release v0.46` from `staging` into `main`. The body is `git log main..staging`.
+- Run the Release workflow (`workflow_dispatch`) with a version such as `v0.46`. It opens or updates a pull request titled `Release v0.46` from `staging` into `main`. The body is `git log main..staging` plus a hidden `<!-- release-version: v0.46 -->` marker.
 - Repository setting **Allow GitHub Actions to create and approve pull requests** must be on (Settings → Actions → General → Workflow permissions). Without it, that workflow cannot open the pull request.
-- After that pull request is merged, the Tag release workflow tags the merge commit and creates a GitHub Release. It does nothing for any other pull request.
-- `main` only allows squash merges. The tag points at that squash commit.
+- After a pull request from `staging` into `main` is merged, the Tag release workflow reads that marker, or the first version in the title, and creates an annotated tag on the merge commit. It then publishes a GitHub Release named `Release <version>` with generated notes. An existing tag is left unchanged. An existing release is left unchanged. It does nothing when the pull request is closed without merging, is not from `staging` into `main`, or has no valid version. It never force-pushes tags.
 
 ## Commit style
 
