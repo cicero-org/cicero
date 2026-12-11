@@ -2,11 +2,11 @@ import { User } from '@/lib/definitions';
 
 function ProfileField({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex min-w-0 flex-col gap-0.5">
       <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
         {label}
       </span>
-      <span className="text-sm">{value}</span>
+      <span className="min-w-0 text-sm wrap-break-word">{value}</span>
     </div>
   );
 }
@@ -37,7 +37,7 @@ export function ProfileAbout({ user }: { user: User }) {
   }
 
   return (
-    <div className="flex w-full flex-col gap-3">
+    <div className="flex w-full min-w-0 flex-col gap-3">
       {fields.map((field) => (
         <ProfileField key={field.label} label={field.label} value={field.value} />
       ))}
