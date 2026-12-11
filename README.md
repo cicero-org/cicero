@@ -175,8 +175,8 @@ Feature work lands on `staging` first. That branch uses the dev database. Produc
 
 1. In GitHub, open **Actions → Release → Run workflow**. Enter a version such as `v0.46`.
 2. The workflow opens or updates a pull request from `staging` into `main` titled `Release v0.46`. The description lists every commit on `staging` that is not on `main`.
-3. Review that pull request and merge it. `main` only allows squash merges, so the release becomes one commit on `main`.
-4. Merging a pull request whose title starts with `Release v` tags that version on the merge commit and creates a GitHub Release with generated notes. Any other merged pull request is left alone.
+3. Review that pull request and merge it with a merge commit.
+4. That merge creates an annotated tag on the merge commit and publishes a GitHub Release named `Release v0.46` with generated notes. The version comes from a hidden marker in the pull request body, or from the title if the marker is missing, so editing the title still tags the right version. An existing tag or release is left unchanged. Nothing is published when the pull request is not merged, is not from `staging` into `main`, or has no valid version.
 
 Turn on **Allow GitHub Actions to create and approve pull requests** under Settings → Actions → General → Workflow permissions. The Release workflow cannot open the pull request until that box is checked. GitHub also holds CI on a pull request that Actions opened, so approve the waiting **CI** run on the release pull request before you treat it as green.
 

@@ -52,7 +52,9 @@ jobs:
           {
             echo "## ${title}"
             echo
-            echo "Merging this pull request ships \`staging\` to production. Vercel Production deploys from \`main\`. The staging site stays at https://cicero-git-staging-noel-alfaros-projects.vercel.app and uses the Neon dev database."
+            echo "Merging this pull request ships \`staging\` to production. Vercel Production deploys from \`main\`."
+            echo
+            echo "<!-- release-version: ${version} -->"
             echo
             echo "Commits on \`staging\` that are not on \`main\` (\`git log main..staging\`):"
             echo
