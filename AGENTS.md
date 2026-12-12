@@ -74,6 +74,7 @@ npm run build
 - Component file naming: `kebab-case.tsx`. Exports: prefer named exports for components.
 - Don't write comments unless the WHY is non-obvious. Don't reference past tasks/PRs in comments.
 - Always use semantic Tailwind classes for color (`bg-background`, `text-foreground`, `border-border`, etc.). Never hardcode `bg-white`, `text-black`, or other non-semantic colors — the app supports dark mode via next-themes.
+- For frontend UI and animation work, follow `.cursor/skills/emil-design-eng` and `.cursor/skills/review-animations`.
 
 ## Data fetching
 
