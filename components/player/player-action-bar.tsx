@@ -34,7 +34,7 @@ const PlayerActionBar = ({ averages }: PlayerActionBarProps) => {
               <div className="text-muted-foreground text-xs uppercase tracking-wide">
                 PPG
               </div>
-              <div className="text-2xl font-semibold tabular-nums">
+              <div className="num text-2xl font-semibold">
                 {formatAvg(averages?.ppg)}
               </div>
             </div>
@@ -42,7 +42,7 @@ const PlayerActionBar = ({ averages }: PlayerActionBarProps) => {
               <div className="text-muted-foreground text-xs uppercase tracking-wide">
                 APG
               </div>
-              <div className="text-2xl font-semibold tabular-nums">
+              <div className="num text-2xl font-semibold">
                 {formatAvg(averages?.apg)}
               </div>
             </div>
@@ -50,7 +50,7 @@ const PlayerActionBar = ({ averages }: PlayerActionBarProps) => {
               <div className="text-muted-foreground text-xs uppercase tracking-wide">
                 RPG
               </div>
-              <div className="text-2xl font-semibold tabular-nums">
+              <div className="num text-2xl font-semibold">
                 {formatAvg(averages?.rpg)}
               </div>
             </div>

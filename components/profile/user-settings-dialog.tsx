@@ -32,7 +32,7 @@ export const UserSettings = ({ user }: { user: User }) => {
                 <Label htmlFor="theme-toggle" className="mb-1 text-right">
                   Appearence
                 </Label>
-                <p className="text-muted-text text-xs">
+                <p className="text-muted-foreground text-xs">
                   Change the color theme
                 </p>
               </div>

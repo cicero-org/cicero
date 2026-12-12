@@ -48,7 +48,7 @@ export function StepOne({
                     onUploadComplete={(url) => field.onChange(url)}
                   />
                 </FormControl>
-                <FormLabel className="text-muted-text mt-2 text-center text-xs">
+                <FormLabel className="text-muted-foreground mt-2 text-center text-xs">
                   Click or drag & drop to upload a profile photo
                 </FormLabel>
                 <FormMessage />

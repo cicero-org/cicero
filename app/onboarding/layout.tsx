@@ -1,13 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import '../globals.css';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import { ViewTransitions } from 'next-view-transitions';
-import { Roboto } from 'next/font/google';
-const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+import { bodyFontClassName, fontVariables, robotoFont } from '@/lib/fonts';
 import { Toaster } from '@/components/ui/toaster';
 import { auth } from '@/lib/auth';
 
@@ -28,9 +25,13 @@ export default async function RootLayout({
 
   return (
     <ViewTransitions>
-      <html lang="en" className={` ${inter.variable} ${roboto.variable}`}>
-        <body className={`${inter.className}`}>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <html
+        lang="en"
+        className={`${fontVariables} ${robotoFont.variable}`}
+        suppressHydrationWarning
+      >
+        <body className={bodyFontClassName}>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             <main className="container flex min-h-[100svh] w-full max-w-7xl flex-col items-center px-[1rem] pt-16 pb-8 lg:px-[2rem]">
               {children}
             </main>

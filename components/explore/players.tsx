@@ -56,7 +56,8 @@ async function Players() {
               ))}
             </TableBody>
             <TableCaption>
-              Showing {data.length} active players. Use search to find others.
+              Showing <span className="num">{data.length}</span> active players.
+              Use search to find others.
             </TableCaption>
           </Table>
         </div>

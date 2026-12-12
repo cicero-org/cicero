@@ -110,7 +110,7 @@ export function CustomUpload({
         ) : null}
       </div>
       {fileSizeError ? (
-        <p className="relative text-center font-semibold text-red-600">
+        <p className="text-down relative text-center font-semibold">
           File Size Too Big
         </p>
       ) : null}

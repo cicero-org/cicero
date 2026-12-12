@@ -55,11 +55,11 @@ const UserDetailStatic = ({
       <CardContent className="flex w-full grow flex-col justify-center gap-3">
         <div className="flex gap-4 text-sm">
           <span>
-            <span className="font-semibold">{followerCount}</span>{' '}
+            <span className="num font-semibold">{followerCount}</span>{' '}
             <span className="text-muted-foreground">Followers</span>
           </span>
           <span>
-            <span className="font-semibold">{followingCount}</span>{' '}
+            <span className="num font-semibold">{followingCount}</span>{' '}
             <span className="text-muted-foreground">Following</span>
           </span>
         </div>

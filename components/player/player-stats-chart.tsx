@@ -177,8 +177,10 @@ export function PlayerStatsChart({
           {priceSeries.length >= 2 ? (
             <div className="flex gap-2 leading-none font-medium">
               {scoreDifference >= 0 ? 'PR up' : 'PR down'} by{' '}
-              {Math.abs(percentageDifference).toFixed(1)}% vs last{' '}
-              {priceSeries.length} games
+              <span className="num">
+                {Math.abs(percentageDifference).toFixed(1)}%
+              </span>{' '}
+              vs last <span className="num">{priceSeries.length}</span> games
               <TrendingUp className="text-muted-foreground h-4 w-4" />
             </div>
           ) : (
@@ -187,8 +189,9 @@ export function PlayerStatsChart({
             </div>
           )}
           <div className="text-muted-foreground leading-none">
-            Latest PR: {current.score.toFixed(1)} (last-{priceSeries.length}{' '}
-            avg {averageScore.toFixed(1)})
+            Latest PR: <span className="num">{current.score.toFixed(1)}</span>{' '}
+            (last-<span className="num">{priceSeries.length}</span> avg{' '}
+            <span className="num">{averageScore.toFixed(1)}</span>)
           </div>
         </CardFooter>
       </div>

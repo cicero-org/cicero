@@ -154,7 +154,7 @@ function ChartTooltipContent({
           ) : null}
           <div className="text-muted-foreground">
             PR
-            <span className="text-foreground font-medium">
+            <span className="num text-foreground font-medium">
               {' '}
               {typeof prValue === 'number' ? prValue.toFixed(1) : prValue}
             </span>
@@ -163,7 +163,7 @@ function ChartTooltipContent({
             <div className="text-muted-foreground">Did not play</div>
           ) : null}
           {hasBoxScore ? (
-            <div className="text-foreground font-medium tabular-nums">
+            <div className="num text-foreground font-medium">
               {[
                 data.points != null ? `${data.points} PTS` : null,
                 data.assists != null ? `${data.assists} AST` : null,

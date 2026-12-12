@@ -31,7 +31,7 @@ export default async function Page() {
             Signed in as{' '}
             <Link
               href={`/users/${username}`}
-              className="text-foreground font-mono hover:underline"
+              className="text-foreground hover:underline"
             >
               @{username}
             </Link>

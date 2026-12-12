@@ -1,12 +1,8 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import '../../globals.css';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import Nav from '@/components/layout/nav';
 import { ViewTransitions } from 'next-view-transitions';
-import { Roboto } from 'next/font/google';
-const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 import { AuthProvider } from '@/components/providers/auth-provider';
 import { Toaster } from '@/components/ui/toaster';
 import PublicNav from '@/components/layout/public-nav';
