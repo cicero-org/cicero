@@ -157,7 +157,7 @@ function ChartTooltipContent({
       {data ? (
         <div className="grid gap-1.5">
           {dateLabel ? (
-            <div className="num text-foreground">{dateLabel}</div>
+            <div className="text-foreground">{dateLabel}</div>
           ) : null}
           <div className="text-muted-foreground">
             PR
@@ -193,7 +193,7 @@ function ChartTooltipContent({
           ) : null}
           {data.min != null && !data.isDNP ? (
             <div className="text-muted-foreground">
-              <span className="num">{data.min}</span> min
+              {data.min} min
             </div>
           ) : null}
         </div>

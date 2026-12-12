@@ -63,11 +63,11 @@ Loaded with `next/font` in `lib/fonts.ts`. Geist Sans and Geist Mono come from t
 | Heading | EB Garamond 500 italic | 20 / 26 | Subheads. Class `font-display text-heading italic`. |
 | Eyebrow | Geist 500, caps, +0.08em | 11 / 16 | Labels over numbers. Class `eyebrow`. |
 | Body | Geist | 14 / 22 | UI and body copy. Class `text-body`. The sheet’s body sample is set in mono; the final rule is Geist for UI and body. |
-| Numerals | Geist Mono, tabular | 16 / 24 | Every number, stat, and price. Class `num`. |
+| Numerals | Geist Mono, tabular | 16 / 24 | A number standing alone as data. Class `num`. |
 
-`h1`, `h2`, and `h3` use EB Garamond at weight 500. `CardTitle` and `DialogTitle` do too. Do not add `font-bold` or `font-semibold` on a title; that weight is not in the face and the browser fakes it. The italic heading role is opt-in, so an existing `h3` does not become italic by itself.
+EB Garamond is for titles at 20px and up (display, title, heading, and a `CardTitle` or heading that is at least `text-xl`). Never use it below 20px, and never on labels, buttons, table cells, or other small UI text. Weight is 500. Do not add `font-bold` or `font-semibold` on a Garamond title; that weight is not in the face and the browser fakes it. The italic heading role is opt-in, so an existing `h3` does not become italic by itself.
 
-`num` sets Geist Mono and `tabular-nums`. Put it on the PR figure, stat values, prices, and numeric table cells. The table element also sets `tabular-nums` so digits in a row share a width.
+`num` sets Geist Mono and `tabular-nums`. Use it when the number stands alone as data: a stat value, a price, a PR figure, a percent change on its own, a numeric table cell, or a chart tick. A number inside a running sentence stays in Geist body text.
 
 ## Grid
 

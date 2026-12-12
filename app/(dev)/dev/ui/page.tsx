@@ -48,7 +48,7 @@ function Swatches() {
             className="mb-2 h-10 rounded-sm border border-border-strong"
             style={{ background: `var(--${swatch.name})` }}
           />
-          <div className="num text-xs">--{swatch.name}</div>
+          <div className="font-mono text-xs">--{swatch.name}</div>
           <div className="text-xs text-muted-foreground">{swatch.note}</div>
         </div>
       ))}
@@ -60,7 +60,7 @@ function TypeScale() {
   return (
     <div className="flex flex-col">
       <div className="grid gap-3 border-b border-border py-4 md:grid-cols-[11rem_1fr] md:items-baseline">
-        <div className="num text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           Display
           <br />
           EB Garamond 500
@@ -70,7 +70,7 @@ function TypeScale() {
         <p className="font-display text-display">The next great prospect</p>
       </div>
       <div className="grid gap-3 border-b border-border py-4 md:grid-cols-[11rem_1fr] md:items-baseline">
-        <div className="num text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           Title
           <br />
           EB Garamond 500
@@ -80,7 +80,7 @@ function TypeScale() {
         <p className="font-display text-title">Player A, season report</p>
       </div>
       <div className="grid gap-3 border-b border-border py-4 md:grid-cols-[11rem_1fr] md:items-baseline">
-        <div className="num text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           Heading
           <br />
           EB Garamond 500 italic
@@ -90,7 +90,7 @@ function TypeScale() {
         <p className="font-display text-heading italic">Last ten games</p>
       </div>
       <div className="grid gap-3 border-b border-border py-4 md:grid-cols-[11rem_1fr] md:items-baseline">
-        <div className="num text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           Eyebrow
           <br />
           Geist 500
@@ -100,7 +100,7 @@ function TypeScale() {
         <p className="eyebrow text-foreground">Pulse Rating · 7 day</p>
       </div>
       <div className="grid gap-3 border-b border-border py-4 md:grid-cols-[11rem_1fr] md:items-baseline">
-        <div className="num text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           Body
           <br />
           Geist
@@ -113,7 +113,7 @@ function TypeScale() {
         </p>
       </div>
       <div className="grid gap-3 py-4 md:grid-cols-[11rem_1fr] md:items-baseline">
-        <div className="num text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           Tabular numerals
           <br />
           Geist Mono
@@ -219,8 +219,8 @@ export default function UiGalleryPage() {
 
       <h2 className="mt-16 mb-4 font-display text-title">Layout grid</h2>
       <p className="mb-4 max-w-[560px] text-body text-muted-foreground">
-        <span className="num">page-grid</span> is 4 columns below md, 8 from
-        md, and 12 from lg. Gutters are 16, 20, and 24.
+        page-grid is 4 columns below md, 8 from md, and 12 from lg. Gutters
+        are 16, 20, and 24.
       </p>
       <div className="page-grid">
         {Array.from({ length: 12 }, (_, index) => (

@@ -26,7 +26,7 @@ const socialPlatforms = ['X (Twitter)', 'Threads', 'BlueSky'] as const;
 export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
   return (
     <Card className="gap-2 p-6">
-      <h2 className="mb-4 text-xl md:text-2xl">Personal Details</h2>
+      <h2 className="font-display mb-4 text-xl md:text-2xl">Personal Details</h2>
       <div className="space-y-5">
         <FormField
           control={form.control}

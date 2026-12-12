@@ -295,7 +295,6 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
     font-weight: 500;
   }
   ::selection {
@@ -320,7 +319,7 @@
 
   @media (min-width: 1024px) {
     .dynamic-font-size {
-      font-size: clamp(1.2rem, 1em, 1.3rem);
+      font-size: clamp(1.25rem, 1em, 1.3rem);
     }
   }
 }

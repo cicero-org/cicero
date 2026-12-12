@@ -85,15 +85,15 @@ export function PlayerStatsChart({
     };
   });
 
-  const quoteCount = (
-    <span className="num">{priceSeries.length}</span>
-  );
+  const quoteCount = priceSeries.length;
 
   return (
     <Card className="flex grow flex-col gap-0 md:col-span-5 md:flex-row lg:col-span-6">
       <div className="box-border flex h-full grow flex-col justify-between md:w-3/4">
         <CardHeader className="flex w-full pb-0">
-          <CardTitle className="w-full text-2xl">Pulse Rating (PR)</CardTitle>
+          <CardTitle className="font-display w-full text-2xl">
+            Pulse Rating (PR)
+          </CardTitle>
           <CardDescription className="w-full">
             {source === 'cicero_scores' ? (
               <>Last {quoteCount} PR quotes</>
@@ -187,10 +187,8 @@ export function PlayerStatsChart({
           {priceSeries.length >= 2 ? (
             <div className="flex gap-2 leading-none font-medium">
               {scoreDifference >= 0 ? 'PR up' : 'PR down'} by{' '}
-              <span className="num">
-                {Math.abs(percentageDifference).toFixed(1)}%
-              </span>{' '}
-              vs last <span className="num">{priceSeries.length}</span> games
+              {Math.abs(percentageDifference).toFixed(1)}% vs last{' '}
+              {priceSeries.length} games
               <TrendingUp className="text-muted-foreground h-4 w-4" />
             </div>
           ) : (
@@ -199,9 +197,8 @@ export function PlayerStatsChart({
             </div>
           )}
           <div className="text-muted-foreground leading-none">
-            Latest PR: <span className="num">{current.score.toFixed(1)}</span>{' '}
-            (last-<span className="num">{priceSeries.length}</span> avg{' '}
-            <span className="num">{averageScore.toFixed(1)}</span>)
+            Latest PR: {current.score.toFixed(1)} (last-{priceSeries.length}{' '}
+            avg {averageScore.toFixed(1)})
           </div>
         </CardFooter>
       </div>

@@ -4,7 +4,7 @@ const Watchlist = async () => {
   return (
     <Card className="flex min-w-0 grow flex-col md:col-span-5 lg:col-span-6">
       <CardHeader>
-        <CardTitle className="text-3xl">My Portfolio</CardTitle>
+        <CardTitle className="font-display text-3xl">My Portfolio</CardTitle>
       </CardHeader>
       <CardContent>
         <p className="text-muted-foreground text-sm">

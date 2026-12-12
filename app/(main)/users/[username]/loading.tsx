@@ -14,7 +14,7 @@ export default async function loading() {
           <div className="relative flex h-[200px] w-[200px]"></div>
 
           <div className="flex w-full flex-col items-start">
-            <CardTitle className="text-2xl"></CardTitle>
+            <CardTitle className="font-display text-2xl"></CardTitle>
             <CardDescription></CardDescription>
           </div>
         </CardHeader>

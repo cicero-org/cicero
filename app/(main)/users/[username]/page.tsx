@@ -72,7 +72,7 @@ export default async function Page({
             </div>
 
             <div className="flex w-full min-w-0 flex-col items-start">
-              <CardTitle className="w-full min-w-0 text-2xl wrap-break-word">
+              <CardTitle className="font-display w-full min-w-0 text-2xl wrap-break-word">
                 {user.display_name}
               </CardTitle>
               <CardDescription className="w-full min-w-0 wrap-break-word">

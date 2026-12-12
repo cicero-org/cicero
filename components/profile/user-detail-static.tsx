@@ -45,7 +45,9 @@ const UserDetailStatic = ({
         </div>
 
         <div className="flex w-full flex-col items-start">
-          <CardTitle className="text-2xl">{user.display_name}</CardTitle>
+          <CardTitle className="font-display text-2xl">
+            {user.display_name}
+          </CardTitle>
           <CardDescription>@{user.username}</CardDescription>
           <span className={`mt-1 rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground ${followsYou ? 'visible' : 'invisible'}`}>
             Follows you
