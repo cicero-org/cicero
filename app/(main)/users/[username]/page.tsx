@@ -72,7 +72,7 @@ export default async function Page({
             </div>
 
             <div className="flex w-full min-w-0 flex-col items-start">
-              <CardTitle className="w-full min-w-0 text-2xl wrap-break-word">
+              <CardTitle className="font-display w-full min-w-0 text-2xl wrap-break-word">
                 {user.display_name}
               </CardTitle>
               <CardDescription className="w-full min-w-0 wrap-break-word">
@@ -88,11 +88,11 @@ export default async function Page({
           <CardContent className="flex w-full min-w-0 grow flex-col justify-evenly gap-4">
             <div className="flex min-w-0 flex-wrap gap-4 text-sm wrap-break-word">
               <span>
-                <span className="font-semibold">{followerCount}</span>{' '}
+                <span className="num">{followerCount}</span>{' '}
                 <span className="text-muted-foreground">Followers</span>
               </span>
               <span>
-                <span className="font-semibold">{followingCount}</span>{' '}
+                <span className="num">{followingCount}</span>{' '}
                 <span className="text-muted-foreground">Following</span>
               </span>
             </div>

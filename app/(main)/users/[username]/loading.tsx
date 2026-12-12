@@ -14,14 +14,14 @@ export default async function loading() {
           <div className="relative flex h-[200px] w-[200px]"></div>
 
           <div className="flex w-full flex-col items-start">
-            <CardTitle className="text-2xl"></CardTitle>
+            <CardTitle className="font-display text-2xl"></CardTitle>
             <CardDescription></CardDescription>
           </div>
         </CardHeader>
         <CardContent className="flex w-full grow flex-col justify-center"></CardContent>
       </Card>
       <Card className="flex min-w-0 grow flex-col md:col-span-5 md:flex-row lg:col-span-6">
-        <CardHeader className="text-3xl font-bold"></CardHeader>
+        <CardHeader className="text-3xl"></CardHeader>
       </Card>
     </div>
   );

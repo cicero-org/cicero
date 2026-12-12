@@ -34,7 +34,7 @@ import {
 export function ExploreTableSkeleton() {
   return (
     <>
-      <h2 className="my-2 text-2xl font-bold">Active Players</h2>
+      <h2 className="font-display my-2 text-2xl">Active Players</h2>
       <Table className="w-full gap-4">
         <TableHeader>
           <TableRow>
@@ -82,7 +82,7 @@ export function PlayerStatsChartSkeleton() {
   return (
     <Card className="flex h-full grow flex-col md:col-span-5 lg:col-span-6">
       <CardHeader className="pb-0">
-        <CardTitle className="text-2xl">Pulse Rating (PR)</CardTitle>
+        <CardTitle className="font-display text-2xl">Pulse Rating (PR)</CardTitle>
         <CardDescription>Last X games</CardDescription>
       </CardHeader>
 

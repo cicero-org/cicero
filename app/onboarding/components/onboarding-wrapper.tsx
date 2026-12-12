@@ -46,14 +46,14 @@ export default function OnboardingFormWrapper(props: any) {
         {step < 3 ? (
           <button
             onClick={() => setStep(step + 1)}
-            className="bg-primary hover:bg-primary/90 ml-auto rounded px-4 py-2 text-white"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 ml-auto rounded px-4 py-2"
           >
             Next
           </button>
         ) : (
           <button
             type="submit"
-            className="ml-auto rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 ml-auto rounded px-4 py-2"
           >
             Complete Profile
           </button>

@@ -28,7 +28,7 @@ export default function AgentLoginPage() {
     <div className="flex w-full grow items-center justify-center self-center text-left">
       <Card className="w-full md:w-1/2 lg:w-4/12">
         <CardHeader>
-          <CardTitle className="text-2xl">Agent sign-in</CardTitle>
+          <CardTitle className="font-display text-2xl">Agent sign-in</CardTitle>
           <CardDescription>
             Email and password for the dev test account.
           </CardDescription>

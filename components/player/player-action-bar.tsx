@@ -31,26 +31,20 @@ const PlayerActionBar = ({ averages }: PlayerActionBarProps) => {
         {hasAverages ? (
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <div className="text-muted-foreground text-xs uppercase tracking-wide">
-                PPG
-              </div>
-              <div className="text-2xl font-semibold tabular-nums">
+              <div className="eyebrow">PPG</div>
+              <div className="num text-2xl">
                 {formatAvg(averages?.ppg)}
               </div>
             </div>
             <div>
-              <div className="text-muted-foreground text-xs uppercase tracking-wide">
-                APG
-              </div>
-              <div className="text-2xl font-semibold tabular-nums">
+              <div className="eyebrow">APG</div>
+              <div className="num text-2xl">
                 {formatAvg(averages?.apg)}
               </div>
             </div>
             <div>
-              <div className="text-muted-foreground text-xs uppercase tracking-wide">
-                RPG
-              </div>
-              <div className="text-2xl font-semibold tabular-nums">
+              <div className="eyebrow">RPG</div>
+              <div className="num text-2xl">
                 {formatAvg(averages?.rpg)}
               </div>
             </div>

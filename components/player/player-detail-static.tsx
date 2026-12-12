@@ -36,7 +36,7 @@ export function PlayerDetailsStatic({ player }: { player: Player }) {
           )}
         </div>
         <div className="flex w-full flex-col items-start">
-          <CardTitle className="text-card-foreground dynamic-font-size leading-snug font-bold">
+          <CardTitle className="text-card-foreground dynamic-font-size font-display leading-snug">
             {player.first_name} {player.last_name}
           </CardTitle>
           <CardDescription>

@@ -28,7 +28,7 @@ export default function UserDialog({ user }: { user: User }) {
                 <Label htmlFor="share" className="mb-1 text-right">
                   Share
                 </Label>
-                <p className="text-muted-text text-xs">
+                <p className="text-muted-foreground text-xs">
                   Copy link to {user.username}'s profile.
                 </p>
               </div>
@@ -39,7 +39,7 @@ export default function UserDialog({ user }: { user: User }) {
                 <Label htmlFor="block" className="mb-1 text-right">
                   Block
                 </Label>
-                <p className="text-muted-text text-xs">Block this account.</p>
+                <p className="text-muted-foreground text-xs">Block this account.</p>
               </div>
               <Button variant={'outline'}>
                 <ShieldX />

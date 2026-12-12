@@ -55,7 +55,7 @@ function ChartContainer({
         data-slot="chart"
         data-chart={chartId}
         className={cn(
-          "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
+          "[&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-axis-tick_text]:font-mono [&_.recharts-cartesian-axis-tick_text]:font-normal [&_.recharts-cartesian-axis-tick_text]:tabular-nums [&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke='#ccc']]:stroke-border flex aspect-video justify-center text-xs [&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-hidden [&_.recharts-sector]:outline-hidden [&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-surface]:outline-hidden",
           className,
         )}
         {...props}
@@ -103,6 +103,13 @@ ${colorConfig
 };
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
+
+/** Axis ticks: Geist Mono, regular weight, tabular figures. */
+export const chartAxisTick = {
+  fontFamily: 'var(--font-mono), ui-monospace, monospace',
+  fontSize: 12,
+  fontWeight: 400,
+};
 function ChartTooltipContent({
   active,
   payload,
@@ -150,11 +157,11 @@ function ChartTooltipContent({
       {data ? (
         <div className="grid gap-1.5">
           {dateLabel ? (
-            <div className="text-foreground font-medium">{dateLabel}</div>
+            <div className="text-foreground">{dateLabel}</div>
           ) : null}
           <div className="text-muted-foreground">
             PR
-            <span className="text-foreground font-medium">
+            <span className="num text-foreground">
               {' '}
               {typeof prValue === 'number' ? prValue.toFixed(1) : prValue}
             </span>
@@ -163,7 +170,7 @@ function ChartTooltipContent({
             <div className="text-muted-foreground">Did not play</div>
           ) : null}
           {hasBoxScore ? (
-            <div className="text-foreground font-medium tabular-nums">
+            <div className="num text-foreground">
               {[
                 data.points != null ? `${data.points} PTS` : null,
                 data.assists != null ? `${data.assists} AST` : null,

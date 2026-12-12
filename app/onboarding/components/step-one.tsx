@@ -32,7 +32,7 @@ export function StepOne({
   return (
     <>
       <Card className="gap-0 p-6">
-        <h2 className="mb-1 text-xl font-bold md:text-2xl">
+        <h2 className="font-display mb-1 text-xl md:text-2xl">
           Profile Essentials
         </h2>
         <div className="space-y-5">
@@ -48,7 +48,7 @@ export function StepOne({
                     onUploadComplete={(url) => field.onChange(url)}
                   />
                 </FormControl>
-                <FormLabel className="text-muted-text mt-2 text-center text-xs">
+                <FormLabel className="text-muted-foreground mt-2 text-center text-xs">
                   Click or drag & drop to upload a profile photo
                 </FormLabel>
                 <FormMessage />

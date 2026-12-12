@@ -24,7 +24,7 @@ async function Players() {
   return (
     <Card>
       <CardHeader className="pb-1">
-        <h2 className="text-2xl font-bold">Active Players</h2>
+        <h2 className="font-display text-2xl">Active Players</h2>
       </CardHeader>
       <CardContent>
         <CardDescription>
@@ -56,7 +56,8 @@ async function Players() {
               ))}
             </TableBody>
             <TableCaption>
-              Showing {data.length} active players. Use search to find others.
+              Showing {data.length} active players.
+              Use search to find others.
             </TableCaption>
           </Table>
         </div>

@@ -25,13 +25,13 @@ export default async function Page() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <section className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+        <h1 className="font-display text-3xl tracking-tight">Dashboard</h1>
         {username ? (
           <p className="text-muted-foreground text-sm">
             Signed in as{' '}
             <Link
               href={`/users/${username}`}
-              className="text-foreground font-mono hover:underline"
+              className="text-foreground hover:underline"
             >
               @{username}
             </Link>
