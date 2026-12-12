@@ -48,13 +48,15 @@ export default async function Page() {
                 </AccordionContent>
               </AccordionItem>
             </Accordion> */}
-        <Link
-          href="https://github.com/cicero-org/cicero"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Button>Learn More</Button>
-        </Link>
+        <Button asChild>
+          <Link
+            href="https://github.com/cicero-org/cicero"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Learn More
+          </Link>
+        </Button>
       </section>
     </>
   );
