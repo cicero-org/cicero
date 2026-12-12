@@ -34,7 +34,7 @@ const NbaNews = () => {
           <CarouselContent>
             <CarouselItem>
               <div className="flex flex-col gap-2">
-                <h3 className="text-xl font-bold">NBA Finals</h3>
+                <h3 className="text-xl">NBA Finals</h3>
                 <p>
                   The NBA Finals are set to begin on July 8th, 2022. The
                   Milwaukee Bucks are the defending champions.
@@ -43,7 +43,7 @@ const NbaNews = () => {
             </CarouselItem>
             <CarouselItem>
               <div className="flex flex-col gap-2">
-                <h3 className="text-xl font-bold">NBA Draft</h3>
+                <h3 className="text-xl">NBA Draft</h3>
                 <p>
                   The 2022 NBA Draft is set to take place on July 29th, 2022.
                   The Detroit Pistons have the first overall pick.
@@ -52,7 +52,7 @@ const NbaNews = () => {
             </CarouselItem>
             <CarouselItem>
               <div className="flex flex-col gap-2">
-                <h3 className="text-xl font-bold">NBA All-Star Game</h3>
+                <h3 className="text-xl">NBA All-Star Game</h3>
                 <p>
                   The 2022 NBA All-Star Game will be held in Salt Lake City,
                   Utah on February 20th, 2022.

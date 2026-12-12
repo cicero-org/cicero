@@ -145,6 +145,7 @@
 
 @utility num {
   font-family: var(--font-mono);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum';
 }

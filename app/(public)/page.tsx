@@ -17,11 +17,11 @@ export default async function Home() {
         {/* Hero section */}
         <section className="flex h-full w-full flex-col items-start justify-end gap-4 pb-6 text-left md:justify-center md:gap-2 md:pb-0">
           <div className="flex w-fit flex-col">
-            <h1 className={`w-full text-5xl font-bold md:text-8xl lg:text-9xl`}>
+            <h1 className="w-full text-5xl md:text-8xl lg:text-9xl">
               PROSPECT <br /> PORTFOLIO
             </h1>
 
-            <h2 className="text-lg font-semibold lg:text-2xl">
+            <h2 className="text-lg lg:text-2xl">
               You think they're the next big thing? <br /> Prove it.
             </h2>
           </div>

@@ -137,7 +137,10 @@ export const EditProfileDialog = ({ user }: { user: User }) => {
                         />
                       </FormControl>
                       <FormDescription>
-                        {(field.value?.length ?? 0)}/160 characters
+                        <span className="num">
+                          {field.value?.length ?? 0}/160
+                        </span>{' '}
+                        characters
                       </FormDescription>
                       <FormMessage />
                     </FormItem>

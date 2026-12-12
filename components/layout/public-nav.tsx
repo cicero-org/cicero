@@ -37,7 +37,7 @@ export default async function PublicNav() {
     <nav className="flex h-25 w-full items-center justify-evenly md:h-20">
       <div className="flex grow">
         <Link href="/">
-          <p className="text-xl font-extrabold">PROSPECT PORTFOLIO</p>
+          <p className="font-display text-xl font-medium">PROSPECT PORTFOLIO</p>
         </Link>
       </div>
 

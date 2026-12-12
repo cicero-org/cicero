@@ -22,6 +22,7 @@ import {
   ChartTooltipContent,
   ChartContainer,
   ChartConfig,
+  chartAxisTick,
 } from '@/components/ui/chart';
 import PlayerTicker from '@/components/player/player-ticker';
 import type { PrPricePoint } from '@/lib/definitions';
@@ -84,17 +85,24 @@ export function PlayerStatsChart({
     };
   });
 
-  const description =
-    source === 'cicero_scores'
-      ? `Last ${priceSeries.length} PR quotes`
-      : `Last ${priceSeries.length} games (stats fallback — cicero_scores empty)`;
+  const quoteCount = (
+    <span className="num">{priceSeries.length}</span>
+  );
 
   return (
     <Card className="flex grow flex-col gap-0 md:col-span-5 md:flex-row lg:col-span-6">
       <div className="box-border flex h-full grow flex-col justify-between md:w-3/4">
         <CardHeader className="flex w-full pb-0">
           <CardTitle className="w-full text-2xl">Pulse Rating (PR)</CardTitle>
-          <CardDescription className="w-full">{description}</CardDescription>
+          <CardDescription className="w-full">
+            {source === 'cicero_scores' ? (
+              <>Last {quoteCount} PR quotes</>
+            ) : (
+              <>
+                Last {quoteCount} games (stats fallback — cicero_scores empty)
+              </>
+            )}
+          </CardDescription>
         </CardHeader>
 
         <CardContent className="flex w-full flex-col items-center justify-center px-4 py-0 md:flex-row">
@@ -119,6 +127,7 @@ export function PlayerStatsChart({
                 />
                 <XAxis
                   dataKey="label"
+                  tick={chartAxisTick}
                   tickMargin={8}
                   tickLine={false}
                   axisLine={false}
@@ -126,6 +135,7 @@ export function PlayerStatsChart({
                 />
                 <YAxis
                   width={28}
+                  tick={chartAxisTick}
                   tickLine={false}
                   axisLine={false}
                   tickMargin={1}

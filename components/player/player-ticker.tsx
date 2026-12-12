@@ -24,8 +24,8 @@ const PlayerTicker = ({
 
   return (
     <div className="flex w-full flex-col items-center justify-center gap-3 md:gap-1">
-      <CardHeader className="num p-0 text-center text-8xl font-bold md:text-6xl">
-        <NumberFlow plugins={[continuous]} value={displayScore} />
+      <CardHeader className="p-0 text-center text-8xl md:text-6xl">
+        <NumberFlow className="num" plugins={[continuous]} value={displayScore} />
         <div className="text-muted-foreground text-sm">PR price</div>
         {isMock ? (
           <div className="text-muted-foreground text-xs font-normal">Mock</div>

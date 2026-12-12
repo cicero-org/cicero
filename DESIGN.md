@@ -65,7 +65,7 @@ Loaded with `next/font` in `lib/fonts.ts`. Geist Sans and Geist Mono come from t
 | Body | Geist | 14 / 22 | UI and body copy. Class `text-body`. The sheet’s body sample is set in mono; the final rule is Geist for UI and body. |
 | Numerals | Geist Mono, tabular | 16 / 24 | Every number, stat, and price. Class `num`. |
 
-`h1`, `h2`, and `h3` use EB Garamond. The italic heading role is opt-in, so an existing `h3` does not become italic by itself.
+`h1`, `h2`, and `h3` use EB Garamond at weight 500. `CardTitle` and `DialogTitle` do too. Do not add `font-bold` or `font-semibold` on a title; that weight is not in the face and the browser fakes it. The italic heading role is opt-in, so an existing `h3` does not become italic by itself.
 
 `num` sets Geist Mono and `tabular-nums`. Put it on the PR figure, stat values, prices, and numeric table cells. The table element also sets `tabular-nums` so digits in a row share a width.
 

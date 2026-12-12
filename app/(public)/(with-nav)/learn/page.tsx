@@ -7,7 +7,7 @@ export default async function Page() {
   return (
     <>
       <section className="flex h-fit min-h-screen w-full flex-col items-start justify-start gap-2 text-left">
-        <h1 className="mt-2 mb-2 pb-2 font-bold lg:text-5xl">Learn</h1>
+        <h1 className="mt-2 mb-2 pb-2 lg:text-5xl">Learn</h1>
         {/* <Accordion
               type="single"
               collapsible

@@ -38,7 +38,7 @@ export function ComingSoonNotice({
 }) {
   return (
     <div className="flex w-full flex-col items-start gap-2 py-8">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-2xl tracking-tight">{title}</h1>
       <p className="text-muted-foreground text-sm">{description}</p>
     </div>
   );

@@ -32,7 +32,7 @@ export function StepOne({
   return (
     <>
       <Card className="gap-0 p-6">
-        <h2 className="mb-1 text-xl font-bold md:text-2xl">
+        <h2 className="mb-1 text-xl md:text-2xl">
           Profile Essentials
         </h2>
         <div className="space-y-5">

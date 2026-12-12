@@ -34,7 +34,7 @@ import {
 export function ExploreTableSkeleton() {
   return (
     <>
-      <h2 className="my-2 text-2xl font-bold">Active Players</h2>
+      <h2 className="my-2 text-2xl">Active Players</h2>
       <Table className="w-full gap-4">
         <TableHeader>
           <TableRow>

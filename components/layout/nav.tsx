@@ -135,7 +135,7 @@ export default async function Nav() {
     <nav className="flex h-25 w-full items-center justify-between md:h-20">
       <div className="flex w-fit">
         <Link href="/dashboard">
-          <p className="text-xl font-extrabold">PROSPECT PORTFOLIO</p>
+          <p className="font-display text-xl font-medium">PROSPECT PORTFOLIO</p>
         </Link>
       </div>
 
