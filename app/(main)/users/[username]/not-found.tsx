@@ -9,9 +9,9 @@ export default function NotFound() {
         User Not Found <Frown className="inline" size={64} />
       </h2>
 
-      <Link href="/dashboard">
-        <Button>Go Home</Button>
-      </Link>
+      <Button asChild>
+        <Link href="/dashboard">Go Home</Link>
+      </Button>
     </div>
   );
 }

@@ -48,9 +48,9 @@ async function Players() {
                   </TableCell>
                   <TableCell className="w-1/5">{player.team_name}</TableCell>
                   <TableCell className="w-1/5">
-                    <Link href={`/players/${player.id}`}>
-                      <Button>View</Button>
-                    </Link>
+                    <Button asChild>
+                      <Link href={`/players/${player.id}`}>View</Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}

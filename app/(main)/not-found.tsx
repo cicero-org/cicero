@@ -9,9 +9,9 @@ export default function NotFound() {
         404 Not Found <Frown className="inline" size={64} />
       </h2>
 
-      <Link href="/">
-        <Button>Go Home</Button>
-      </Link>
+      <Button asChild>
+        <Link href="/">Go Home</Link>
+      </Button>
     </div>
   );
 }
