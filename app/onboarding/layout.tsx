@@ -28,7 +28,11 @@ export default async function RootLayout({
 
   return (
     <ViewTransitions>
-      <html lang="en" className={` ${inter.variable} ${roboto.variable}`}>
+      <html
+        lang="en"
+        className={` ${inter.variable} ${roboto.variable}`}
+        suppressHydrationWarning
+      >
         <body className={`${inter.className}`}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <main className="container flex min-h-[100svh] w-full max-w-7xl flex-col items-center px-[1rem] pt-16 pb-8 lg:px-[2rem]">

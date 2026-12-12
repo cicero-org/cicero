@@ -21,51 +21,51 @@ function StaticNavLinks() {
   // ... (this component remains the same)
   return (
     <>
-      <Link
-        className="flex cursor-pointer flex-col items-center"
-        href="/dashboard"
-      >
-        <TooltipProvider delayDuration={50}>
-          <Tooltip>
-            <TooltipTrigger>
+      <TooltipProvider delayDuration={50}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
+              className="flex cursor-pointer flex-col items-center"
+              href="/dashboard"
+            >
               <Home
                 absoluteStrokeWidth
                 aria-label="home-link-button"
                 className="cursor-pointer"
               />
-            </TooltipTrigger>
-            <TooltipContent>Dashboard</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </Link>
-      <Link className="flex flex-col items-center" href="/explore">
-        <TooltipProvider delayDuration={50}>
-          <Tooltip>
-            <TooltipTrigger>
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent>Dashboard</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <TooltipProvider delayDuration={50}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link className="flex flex-col items-center" href="/explore">
               <Search
                 absoluteStrokeWidth
                 aria-label="search-link-button"
                 className="cursor-pointer"
               />
-            </TooltipTrigger>
-            <TooltipContent>Explore</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </Link>
-      <Link className="flex flex-col items-center" href="/notifications">
-        <TooltipProvider delayDuration={50}>
-          <Tooltip>
-            <TooltipTrigger>
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent>Explore</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <TooltipProvider delayDuration={50}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link className="flex flex-col items-center" href="/notifications">
               <Bell
                 absoluteStrokeWidth
                 aria-label="notifications-link-button"
                 className="cursor-pointer"
               />
-            </TooltipTrigger>
-            <TooltipContent>Notifications</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      </Link>
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent>Notifications</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </>
   );
 }
@@ -82,11 +82,9 @@ async function DynamicUserProfile({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
 
   if (!user) {
     return (
-      <>
-        <Link href={'/login'}>
-          <Button>Log In</Button>
-        </Link>
-      </>
+      <Button asChild>
+        <Link href="/login">Log In</Link>
+      </Button>
     );
   }
 
@@ -97,24 +95,25 @@ async function DynamicUserProfile({ size = 'sm' }: { size?: 'sm' | 'lg' }) {
     >
       <TooltipProvider delayDuration={50}>
         <Tooltip>
-          <TooltipTrigger>
-            {/* Apply the dynamic size class to the Avatar */}
-            <Avatar className={avatarSizeClasses}>
-              <Image
-                src={
-                  ciceroUser?.picture
-                    ? ciceroUser.picture
-                    : 'https://avatars.githubusercontent.com/u/56320635?v=4'
-                }
-                alt={ciceroUser?.username + '.png'}
-                className="cursor-pointer"
-                width={size === 'lg' ? 64 : 32}
-                height={size === 'lg' ? 64 : 32}
-              />
-              <AvatarFallback>
-                {ciceroUser?.username?.substring(0, 1).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">
+              <Avatar className={avatarSizeClasses}>
+                <Image
+                  src={
+                    ciceroUser?.picture
+                      ? ciceroUser.picture
+                      : 'https://avatars.githubusercontent.com/u/56320635?v=4'
+                  }
+                  alt={ciceroUser?.username + '.png'}
+                  className="cursor-pointer"
+                  width={size === 'lg' ? 64 : 32}
+                  height={size === 'lg' ? 64 : 32}
+                />
+                <AvatarFallback>
+                  {ciceroUser?.username?.substring(0, 1).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            </span>
           </TooltipTrigger>
           <TooltipContent>My Profile</TooltipContent>
         </Tooltip>

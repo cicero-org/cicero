@@ -28,7 +28,11 @@ export default async function RootLayout({
   if (!session.user.onboarding_status) redirect('/onboarding');
 
   return (
-    <html lang="en" className={` ${inter.variable} ${roboto.variable}`}>
+    <html
+      lang="en"
+      className={` ${inter.variable} ${roboto.variable}`}
+      suppressHydrationWarning
+    >
       <body className={`${inter.className}`}>
         <QueryProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>

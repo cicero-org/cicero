@@ -1,20 +1,15 @@
 'use client';
 
-import * as React from 'react';
-import { ThemeProvider as NextThemesProvider } from 'next-themes';
-import { ThemeProviderProps } from 'next-themes';
-import { useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import {
+  ThemeProvider as NextThemesProvider,
+  type ThemeProviderProps,
+} from 'next-themes';
 
 export function ThemeProvider({ children, ...props }: ThemeProviderProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return null;
-  }
-
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <NextThemesProvider {...props}>{children}</NextThemesProvider>
+    </MotionConfig>
+  );
 }
