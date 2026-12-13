@@ -53,6 +53,7 @@ diff.txt
 scratchpad.md
 /docs/*
 !/docs/design/
+!/docs/readme/
 
 
 .agents/
