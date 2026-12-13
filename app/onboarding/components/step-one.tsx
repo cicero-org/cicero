@@ -3,7 +3,9 @@ import {
   FormItem,
   FormLabel,
   FormControl,
+  FormDescription,
   FormMessage,
+  useFormField,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { CustomUpload } from '@/components/profile/custom-upload';
@@ -20,6 +22,18 @@ interface StepOneProps {
   isUsernameAvailable: 'true' | 'false' | 'loading' | 'null';
   onNext: () => void;
   onUsernameChange: (value: string) => void;
+}
+
+function UsernameFieldHint() {
+  const { error } = useFormField();
+  if (error) {
+    return <FormMessage className="text-xs font-medium" />;
+  }
+  return (
+    <FormDescription className="text-xs">
+      At least 3 characters · letters and numbers only · max 20
+    </FormDescription>
+  );
 }
 
 export function StepOne({
@@ -80,9 +94,9 @@ export function StepOne({
                     }}
                   />
                 </FormControl>
-                {/* Reserved line so error text does not shove the Next row. */}
+                {/* Fixed hint/error line so the Next row does not jump. */}
                 <div className="min-h-5">
-                  <FormMessage />
+                  <UsernameFieldHint />
                 </div>
               </FormItem>
             )}
