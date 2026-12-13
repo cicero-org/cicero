@@ -86,7 +86,7 @@ export function TopBar({
   return (
     <nav
       aria-label="Primary"
-      className="border-border bg-background/95 sticky top-0 z-40 min-h-14 shrink-0 border-b pt-[env(safe-area-inset-top,0px)] backdrop-blur-xs"
+      className="border-border bg-background/95 sticky top-0 z-40 shrink-0 border-b pt-[env(safe-area-inset-top,0px)] backdrop-blur-xs"
       style={{
         marginLeft: 'calc(-1 * var(--page-inline-start, 1rem))',
         marginRight: 'calc(-1 * var(--page-inline-end, 1rem))',
@@ -94,8 +94,9 @@ export function TopBar({
         paddingRight: 'var(--page-inline-end, 1rem)',
       }}
     >
-      <div className="page-grid h-full items-center">
-        <div className="col-span-4 flex min-w-0 items-center justify-between gap-2 md:col-span-8 lg:col-span-12">
+      {/* Fixed 3.5rem row under the safe-area inset so links stay vertically centered. */}
+      <div className="page-grid h-14 items-center">
+        <div className="col-span-4 flex h-14 min-w-0 items-center justify-between gap-2 md:col-span-8 lg:col-span-12">
           <Link
             href={homeHref}
             className={cn(
