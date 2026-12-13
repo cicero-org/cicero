@@ -16,23 +16,6 @@ export default function Login() {
           <div className="mt-6">
             <OAuthLogin />
           </div>
-          <p className="text-body text-muted-foreground mt-6 max-w-[40ch]">
-            By continuing you agree to the{' '}
-            <a
-              href="#terms"
-              className="text-brand-text underline-offset-4 hover:underline"
-            >
-              Terms
-            </a>{' '}
-            and{' '}
-            <a
-              href="#privacy"
-              className="text-brand-text underline-offset-4 hover:underline"
-            >
-              Privacy
-            </a>
-            .
-          </p>
         </section>
       </div>
     </div>
