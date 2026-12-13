@@ -5,10 +5,9 @@ import { updateUserFormSchema } from '@/lib/definitions';
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
   DialogDescription,
+  DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,12 +25,20 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { updateUserProfile } from '@/app/(main)/actions/updateUserProfile';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CustomUpload } from '@/components/profile/custom-upload';
 import { revalidateUserProfile } from '@/app/(main)/actions/actions';
 import { useRouter } from 'next/navigation';
 
-export const EditProfileDialog = ({ user }: { user: User }) => {
+export function EditProfileDialog({
+  user,
+  open,
+  onOpenChange,
+}: {
+  user: User;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const router = useRouter();
   const [newProfileImageUrl, setNewProfileImageUrl] = useState<
     string | undefined
@@ -46,7 +53,15 @@ export const EditProfileDialog = ({ user }: { user: User }) => {
     },
   });
 
-  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    form.reset({
+      display_name: user.display_name || '',
+      picture: user.picture || undefined,
+      bio: user.bio || '',
+    });
+    setNewProfileImageUrl(undefined);
+  }, [open, user.display_name, user.picture, user.bio, form]);
 
   async function onSubmit(values: z.infer<typeof updateUserFormSchema>) {
     const formData = new FormData();
@@ -67,7 +82,7 @@ export const EditProfileDialog = ({ user }: { user: User }) => {
       return;
     }
 
-    setOpen(false);
+    onOpenChange(false);
     router.refresh();
   }
 
@@ -81,93 +96,104 @@ export const EditProfileDialog = ({ user }: { user: User }) => {
   };
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger className="border-input bg-background text-foreground ring-offset-background hover:bg-secondary/50 hover:text-secondary-foreground inline-flex w-11/12 cursor-pointer items-center justify-center rounded-md border text-sm font-medium whitespace-nowrap shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50">
-          Edit Profile
-        </DialogTrigger>
-        <DialogContent className="text-start sm:max-w-[425px]">
-          <DialogHeader className="text-start">
-            <DialogTitle>Edit Profile</DialogTitle>
-            <DialogDescription>
-              Change details about your profile
-            </DialogDescription>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="border-border gap-0 p-0 text-start sm:max-w-md">
+        <DialogHeader className="border-border space-y-1 border-b px-6 py-5 text-start">
+          <p className="eyebrow text-muted-foreground">Profile</p>
+          <DialogTitle className="font-display text-title text-foreground">
+            Edit profile
+          </DialogTitle>
+          <DialogDescription className="text-body text-muted-foreground">
+            Update how you appear to other scouts.
+          </DialogDescription>
+        </DialogHeader>
 
+        <div className="flex flex-col gap-6 px-6 py-5">
+          <div className="flex flex-col items-center gap-2">
             <CustomUpload
               currentImageUrl={newProfileImageUrl || user.picture}
               altText={`${user.username || 'User'}'s profile picture`}
               onUploadComplete={handleUploadComplete}
+              size="sm"
             />
+            <p className="text-muted-foreground text-xs">
+              Tap the photo to replace it
+            </p>
+          </div>
 
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="flex w-full flex-col space-y-6 text-start"
-              >
-                <FormField
-                  control={form.control}
-                  name="display_name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Display Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Best GM" {...field} />
-                      </FormControl>
-                      <FormDescription>
-                        This is your public display name.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex w-full flex-col gap-5"
+            >
+              <FormField
+                control={form.control}
+                name="display_name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Display name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Best GM" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      Shown on your public profile.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-                <FormField
-                  control={form.control}
-                  name="bio"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Bio</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Tell people a little about yourself..."
-                          className="resize-none"
-                          maxLength={160}
-                          {...field}
-                          value={field.value ?? ''}
-                        />
-                      </FormControl>
-                      <FormDescription>
-                        {field.value?.length ?? 0}/160 characters
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <FormField
+                control={form.control}
+                name="bio"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bio</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Tell people a little about yourself…"
+                        className="min-h-[96px] resize-none"
+                        maxLength={160}
+                        {...field}
+                        value={field.value ?? ''}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      <span className="num">{field.value?.length ?? 0}</span>
+                      /160
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-                {form.formState.errors.root?.message ? (
-                  <p className="text-destructive text-sm font-medium">
-                    {form.formState.errors.root.message}
-                  </p>
-                ) : null}
+              {form.formState.errors.root?.message ? (
+                <p className="text-destructive text-sm font-medium">
+                  {form.formState.errors.root.message}
+                </p>
+              ) : null}
 
-                <div className="flex justify-between gap-1">
-                  <Button
-                    variant={'outline'}
-                    onClick={() => setOpen(false)}
-                    type="reset"
-                    className="w-1/2"
-                  >
-                    Cancel
-                  </Button>
-                  <Button variant={'default'} type="submit" className="w-1/2">
-                    Submit
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </DialogHeader>
-        </DialogContent>
-      </Dialog>
-    </>
+              <div className="border-border flex gap-2 border-t pt-5">
+                <Button
+                  variant="outline"
+                  type="button"
+                  className="flex-1"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="flex-1"
+                  disabled={form.formState.isSubmitting}
+                >
+                  Save
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
-};
+}

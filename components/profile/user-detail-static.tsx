@@ -6,7 +6,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import Image from 'next/image';
-import { EditProfileDialog } from '@/components/profile/edit-profile-dialog';
 import { UserSettings } from '@/components/profile/user-settings-dialog';
 import React from 'react';
 import { FollowButton } from '@/components/profile/follow-button';
@@ -66,8 +65,7 @@ const UserDetailStatic = ({
           </span>
         </div>
         {user.id === loggedInUser?.id ? (
-          <div className="flex justify-between gap-1">
-            <EditProfileDialog user={user} />
+          <div className="flex justify-end gap-1">
             <UserSettings user={user} />
           </div>
         ) : (
