@@ -25,9 +25,9 @@ const APP_LINKS = [
 
 /** Marketing / content — signed-out primary nav; signed-in hamburger “more”. */
 const SITE_LINKS = [
-  { href: '/about-us', label: 'About' },
   { href: '/learn', label: 'Learn' },
   { href: '/blog', label: 'Blog' },
+  { href: '/about-us', label: 'About' },
 ] as const;
 
 const focusRing =
@@ -73,6 +73,7 @@ export function TopBar({
   const profileHref = username ? `/users/${username}` : null;
   const desktopLinks: readonly NavLink[] = signedIn ? APP_LINKS : SITE_LINKS;
   const homeHref = signedIn ? '/dashboard' : '/';
+  const signInActive = isCurrent(pathname, '/login');
 
   async function logOut() {
     await authClient.signOut({
@@ -100,6 +101,7 @@ export function TopBar({
           </Link>
 
           <div className="flex shrink-0 items-center gap-1 md:gap-6">
+            {/* Desktop primary links; mobile uses the hamburger for both auth states. */}
             <div className="hidden items-center gap-6 md:flex">
               {desktopLinks.map((link) => {
                 const active = isCurrent(pathname, link.href);
@@ -122,6 +124,19 @@ export function TopBar({
               })}
             </div>
 
+            {!signedIn ? (
+              <Link
+                href="/login"
+                aria-current={signInActive ? 'page' : undefined}
+                className={cn(
+                  'border-border-strong text-foreground hover:bg-secondary hidden h-9 items-center rounded-md border px-3.5 text-body font-medium transition-[background-color,color] duration-100 ease md:inline-flex',
+                  focusRing,
+                )}
+              >
+                Sign in
+              </Link>
+            ) : null}
+
             <NavMenu
               pathname={pathname}
               signedIn={signedIn}
@@ -142,17 +157,7 @@ export function TopBar({
                 profileHref={profileHref}
                 onLogOut={logOut}
               />
-            ) : (
-              <Link
-                href="/login"
-                className={cn(
-                  'border-border-strong text-body text-foreground hover:bg-secondary hidden h-9 items-center rounded-md border px-3.5 font-medium transition-[background-color,color] duration-100 ease md:inline-flex',
-                  focusRing,
-                )}
-              >
-                Log in
-              </Link>
-            )}
+            ) : null}
           </div>
         </div>
       </div>
@@ -292,7 +297,7 @@ function NavMenu({
           <>
             <DropdownMenuSeparator className="bg-border" />
             <DropdownMenuItem asChild className={menuItemClass}>
-              <a href="/login">Log in</a>
+              <a href="/login">Sign in</a>
             </DropdownMenuItem>
           </>
         )}
