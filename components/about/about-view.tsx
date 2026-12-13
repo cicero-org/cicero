@@ -1,4 +1,20 @@
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
+
+const TEAM = [
+  {
+    name: 'Noel Alfaro',
+    role: 'Founder · Courtside',
+    github: 'https://github.com/noelalfaro',
+    avatar: 'https://avatars.githubusercontent.com/u/56320635?v=4',
+  },
+  {
+    name: 'Bryan Diaz',
+    role: 'Founder · Combine',
+    github: 'https://github.com/bddiaz',
+    avatar: 'https://avatars.githubusercontent.com/u/47636873?v=4',
+  },
+] as const;
 
 export function AboutView() {
   return (
@@ -41,21 +57,39 @@ export function AboutView() {
 
         <aside className="border-border bg-card col-span-4 rounded-xl border p-5 md:col-span-8 lg:col-span-5">
           <span className="eyebrow text-muted-foreground">Team</span>
-          <div className="mt-4 flex items-center gap-4">
-            <div
-              className="bg-muted border-border-strong size-16 shrink-0 rounded-full border"
-              role="img"
-              aria-label="Creator photo placeholder"
-            />
-            <div>
-              <p className="font-display text-heading text-foreground">
-                Noel Alfaro
-              </p>
-              <p className="text-body text-muted-foreground mt-0.5">
-                Founder · Courtside
-              </p>
-            </div>
-          </div>
+          <ul className="mt-4 flex flex-col gap-5">
+            {TEAM.map((person) => (
+              <li key={person.github} className="flex items-center gap-4">
+                <a
+                  href={person.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="border-border-strong shrink-0 overflow-hidden rounded-full border"
+                >
+                  <Image
+                    src={person.avatar}
+                    alt=""
+                    width={64}
+                    height={64}
+                    className="size-16"
+                  />
+                </a>
+                <div>
+                  <a
+                    href={person.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-display text-heading text-foreground hover:text-brand-text underline-offset-4 hover:underline"
+                  >
+                    {person.name}
+                  </a>
+                  <p className="text-body text-muted-foreground mt-0.5">
+                    {person.role}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </aside>
 
         <div
@@ -66,12 +100,16 @@ export function AboutView() {
             Contact
           </h2>
           <p className="text-body text-muted-foreground mt-3 max-w-[65ch]">
-            Questions, feedback, or press — reach out and we&apos;ll get back to
-            you.
+            Questions, feedback, or press — reach out on X.
           </p>
           <Button asChild className="mt-4">
-            {/* Replace href with the real contact mailto when available. */}
-            <a href="#contact">Email us</a>
+            <a
+              href="https://x.com/cipotenoel"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Message on X
+            </a>
           </Button>
         </div>
       </section>
