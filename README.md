@@ -4,13 +4,6 @@ Follow NBA players through **Pulse Rating** — a live score of on-court potenti
 
 This repo is **Courtside**, the Next.js product. **Combine** computes the rating; Courtside reads it.
 
-![Landing](docs/readme/landing-light.png#gh-light-mode-only)
-![Landing](docs/readme/landing-dark.png#gh-dark-mode-only)
-![Explore](docs/readme/explore-light.png#gh-light-mode-only)
-![Explore](docs/readme/explore-dark.png#gh-dark-mode-only)
-![Player](docs/readme/player-light.png#gh-light-mode-only)
-![Player](docs/readme/player-dark.png#gh-dark-mode-only)
-
 ## Today vs coming next
 
 **Live:** Pulse Rating from game stats, Explore, player pages, follows, profiles.
