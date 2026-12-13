@@ -71,6 +71,14 @@ export function PlayerView({ player }: { player: Player }) {
     score: point.score,
     pointKey: index,
   }));
+  const seriesAvg =
+    series.length > 0
+      ? series.reduce((sum, point) => sum + point.score, 0) / series.length
+      : null;
+  const seriesDelta =
+    series.length >= 2 && seriesAvg != null && seriesAvg !== 0 && pr != null
+      ? ((pr - seriesAvg) / seriesAvg) * 100
+      : null;
 
   return (
     <div className="flex flex-col gap-8 py-6 md:gap-10 md:py-8 lg:gap-12 lg:py-10">
@@ -171,51 +179,90 @@ export function PlayerView({ player }: { player: Player }) {
               No Pulse Rating history yet for this player.
             </p>
           ) : (
-            <div className="mt-4 min-h-0 flex-1">
-              <ResponsiveContainer width="100%" height={180}>
-                <ChartContainer config={chartConfig} className="h-full w-full">
-                  <LineChart
-                    data={chartData}
-                    margin={{ top: 8, left: 4, right: 8, bottom: 0 }}
-                    accessibilityLayer
-                  >
-                    <CartesianGrid
-                      vertical={false}
-                      stroke="var(--border)"
-                      syncWithTicks
-                    />
-                    <XAxis
-                      dataKey="label"
-                      tick={chartXAxisTick}
-                      tickMargin={8}
-                      tickLine={false}
-                      axisLine={false}
-                      minTickGap={28}
-                    />
-                    <YAxis
-                      width={28}
-                      tick={chartAxisTick}
-                      tickLine={false}
-                      axisLine={false}
-                      tickCount={5}
-                      domain={['auto', 'auto']}
-                    />
-                    <ChartTooltip
-                      cursor={false}
-                      content={<ChartTooltipContent hideIndicator />}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="score"
-                      stroke="var(--chart-1)"
-                      strokeWidth={2}
-                      dot={false}
-                      activeDot={{ r: 3 }}
-                    />
-                  </LineChart>
-                </ChartContainer>
-              </ResponsiveContainer>
-            </div>
+            <>
+              <div className="mt-4 min-h-0 flex-1">
+                <ResponsiveContainer width="100%" height={180}>
+                  <ChartContainer config={chartConfig} className="h-full w-full">
+                    <LineChart
+                      data={chartData}
+                      margin={{ top: 8, left: 4, right: 8, bottom: 0 }}
+                      accessibilityLayer
+                    >
+                      <CartesianGrid
+                        vertical={false}
+                        stroke="var(--border)"
+                        syncWithTicks
+                      />
+                      <XAxis
+                        dataKey="label"
+                        tick={chartXAxisTick}
+                        tickMargin={8}
+                        tickLine={false}
+                        axisLine={false}
+                        minTickGap={28}
+                      />
+                      <YAxis
+                        width={28}
+                        tick={chartAxisTick}
+                        tickLine={false}
+                        axisLine={false}
+                        tickCount={5}
+                        domain={['auto', 'auto']}
+                      />
+                      <ChartTooltip
+                        cursor={false}
+                        content={<ChartTooltipContent hideIndicator />}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="score"
+                        stroke="var(--chart-1)"
+                        strokeWidth={2}
+                        dot={false}
+                        activeDot={{ r: 3 }}
+                      />
+                    </LineChart>
+                  </ChartContainer>
+                </ResponsiveContainer>
+              </div>
+              <div className="border-border mt-3 flex flex-col gap-2 border-t pt-3">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="bg-chart-1 inline-block h-0.5 w-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="text-body text-muted-foreground">
+                    Pulse Rating
+                  </span>
+                </div>
+                {seriesDelta != null ? (
+                  <p className="text-body text-foreground">
+                    {seriesDelta >= 0 ? 'PR up' : 'PR down'} by{' '}
+                    <span className="num">
+                      {Math.abs(seriesDelta).toFixed(1)}%
+                    </span>{' '}
+                    vs last-{series.length} avg
+                  </p>
+                ) : (
+                  <p className="text-body text-muted-foreground">
+                    Need another PR quote before a trend % is meaningful.
+                  </p>
+                )}
+                {pr != null && seriesAvg != null ? (
+                  <p className="text-body text-muted-foreground">
+                    Latest{' '}
+                    <span className="num text-foreground">
+                      {pr.toFixed(1)}
+                    </span>
+                    {' · '}
+                    last-{series.length} avg{' '}
+                    <span className="num text-foreground">
+                      {seriesAvg.toFixed(1)}
+                    </span>
+                  </p>
+                ) : null}
+              </div>
+            </>
           )}
         </div>
       </section>
