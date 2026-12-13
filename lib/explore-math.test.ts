@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest';
+import {
+  deriveExploreBuckets,
+  filterExplorePlayers,
+  getCategoryPlayers,
+  isExploreCategory,
+  normalizePositionGroup,
+  sortExplorePlayers,
+  type ExplorePlayer,
+} from '@/lib/explore-math';
+
+const SAMPLE: ExplorePlayer[] = [
+  {
+    id: 1,
+    name: 'Luka Doncic',
+    shortName: 'L. Doncic',
+    team: 'LAL',
+    position: 'Guard',
+    positionGroup: 'G',
+    pr: 88.5,
+    change7d: 5.4,
+    ppg: 31.2,
+    rpg: 8.8,
+    apg: 9.1,
+    sparkline: [80, 82, 85, 88.5],
+  },
+  {
+    id: 2,
+    name: 'Paolo Banchero',
+    shortName: 'P. Banchero',
+    team: 'ORL',
+    position: 'Forward',
+    positionGroup: 'F',
+    pr: 64.0,
+    change7d: -3.2,
+    ppg: 25.6,
+    rpg: 7.1,
+    apg: 5.0,
+    sparkline: [67, 66, 65, 64],
+  },
+  {
+    id: 3,
+    name: 'Walker Kessler',
+    shortName: 'W. Kessler',
+    team: 'UTA',
+    position: 'Center',
+    positionGroup: 'C',
+    pr: 42.0,
+    change7d: 1.8,
+    ppg: 11.4,
+    rpg: 11.8,
+    apg: 1.5,
+    sparkline: [40, 41, 42],
+  },
+];
+
+describe('normalizePositionGroup', () => {
+  it('maps NBA position strings into G, F, C, or Other', () => {
+    expect(normalizePositionGroup('Guard-Forward')).toBe('G');
+    expect(normalizePositionGroup('Forward-Center')).toBe('F');
+    expect(normalizePositionGroup('Center')).toBe('C');
+    expect(normalizePositionGroup('')).toBe('Other');
+  });
+});
+
+describe('filterExplorePlayers', () => {
+  it('filters by query, position, team, and PR range', () => {
+    expect(
+      filterExplorePlayers(SAMPLE, {
+        query: 'luka',
+        position: 'ALL',
+        team: 'ALL',
+        prRange: 'all',
+      }).map((p) => p.id),
+    ).toEqual([1]);
+
+    expect(
+      filterExplorePlayers(SAMPLE, {
+        query: '',
+        position: 'F',
+        team: 'ALL',
+        prRange: '50-75',
+      }).map((p) => p.id),
+    ).toEqual([2]);
+
+    expect(
+      filterExplorePlayers(SAMPLE, {
+        query: '',
+        position: 'ALL',
+        team: 'UTA',
+        prRange: 'under-50',
+      }).map((p) => p.id),
+    ).toEqual([3]);
+  });
+});
+
+describe('sortExplorePlayers', () => {
+  it('sorts by numeric fields and player name', () => {
+    expect(sortExplorePlayers(SAMPLE, 'pr', 'desc').map((p) => p.id)).toEqual([
+      1, 2, 3,
+    ]);
+    expect(
+      sortExplorePlayers(SAMPLE, 'change7d', 'asc').map((p) => p.id),
+    ).toEqual([2, 3, 1]);
+    expect(sortExplorePlayers(SAMPLE, 'name', 'asc').map((p) => p.id)).toEqual([
+      1, 2, 3,
+    ]);
+  });
+});
+
+describe('deriveExploreBuckets', () => {
+  it('ranks trendingUp, falling, and underrated players', () => {
+    const { trendingUp, falling, underrated } = deriveExploreBuckets(SAMPLE, 2);
+    expect(trendingUp[0].id).toBe(1);
+    expect(falling[0].id).toBe(2);
+    // Paolo (37.7 PRA / 64 PR = 0.589) vs Walker (24.7 PRA / 42 PR = 0.588); Luka (88.5 PR) excluded by PR < 65
+    expect(underrated.map((p) => p.id)).toEqual([2, 3]);
+  });
+});
+
+describe('explore category helpers', () => {
+  it('validates slugs and returns the matching category list', () => {
+    expect(isExploreCategory('trending-up')).toBe(true);
+    expect(isExploreCategory('falling')).toBe(true);
+    expect(isExploreCategory('underrated')).toBe(true);
+    expect(isExploreCategory('other')).toBe(false);
+
+    expect(getCategoryPlayers(SAMPLE, 'trending-up', 2)[0].id).toBe(1);
+    expect(getCategoryPlayers(SAMPLE, 'falling', 2)[0].id).toBe(2);
+    expect(getCategoryPlayers(SAMPLE, 'underrated', 2).map((p) => p.id)).toEqual(
+      [2, 3],
+    );
+  });
+});
