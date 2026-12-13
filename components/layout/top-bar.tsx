@@ -23,11 +23,17 @@ const APP_LINKS = [
   { href: '/explore', label: 'Explore' },
 ] as const;
 
-/** Marketing / content — signed-out primary nav; signed-in hamburger “more”. */
-const SITE_LINKS = [
+/** Marketing — signed-in hamburger “more”. */
+const MARKETING_LINKS = [
   { href: '/learn', label: 'Learn' },
   { href: '/blog', label: 'Blog' },
   { href: '/about-us', label: 'About' },
+] as const;
+
+/** Browse + marketing — signed-out primary nav. */
+const SITE_LINKS = [
+  { href: '/explore', label: 'Explore' },
+  ...MARKETING_LINKS,
 ] as const;
 
 const focusRing =
@@ -273,7 +279,7 @@ function NavMenu({
               <a href={SETTINGS_HREF}>Settings</a>
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-border" />
-            {SITE_LINKS.map((link) => {
+            {MARKETING_LINKS.map((link) => {
               const active = isCurrent(pathname, link.href);
               return (
                 <DropdownMenuItem

@@ -49,13 +49,23 @@ describe('crawler middleware', () => {
     }
   });
 
-  it('still redirects signed-in routes when there is no session', async () => {
+  it('still redirects private routes when there is no session', async () => {
     expect(await locationOf('/dashboard')).toBe(
-      'https://cicero-coral.vercel.app/login',
+      'https://cicero-coral.vercel.app/login?next=%2Fdashboard',
     );
     expect(await locationOf('/api/users/complete-onboarding')).toBe(
-      'https://cicero-coral.vercel.app/login',
+      'https://cicero-coral.vercel.app/login?next=%2Fapi%2Fusers%2Fcomplete-onboarding',
     );
+  });
+
+  it('lets Explore and player pages through without a session', async () => {
+    expect(await locationOf('/explore')).toBeNull();
+    expect(await locationOf('/explore/trending-up')).toBeNull();
+    const player = await middleware(
+      new NextRequest('https://cicero-coral.vercel.app/players/201939'),
+    );
+    expect(player.headers.get('location')).toBeNull();
+    expect(player.status).toBeLessThan(400);
   });
 
   it('lets unknown public URLs fall through so the designed 404 can render', async () => {

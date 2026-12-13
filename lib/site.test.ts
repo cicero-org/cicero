@@ -78,16 +78,16 @@ describe('crawler files', () => {
     expect(rules?.disallow).toEqual(
       expect.arrayContaining([
         '/dashboard',
-        '/explore',
         '/notifications',
         '/settings',
-        '/players',
-        '/users',
         '/onboarding',
         '/login/agent',
         '/api',
       ]),
     );
+    expect(rules?.disallow).not.toContain('/explore');
+    expect(rules?.disallow).not.toContain('/players');
+    expect(rules?.disallow).not.toContain('/users');
     expect(rules?.disallow).not.toContain('/accounts');
     expect(rules?.disallow).not.toContain('/learn');
     expect(rules?.disallow).not.toContain('/about-us');
@@ -99,6 +99,7 @@ describe('crawler files', () => {
 
     expect(urls).toEqual([
       'https://cicero-coral.vercel.app',
+      'https://cicero-coral.vercel.app/explore',
       'https://cicero-coral.vercel.app/learn',
       'https://cicero-coral.vercel.app/about-us',
       'https://cicero-coral.vercel.app/blog',
