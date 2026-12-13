@@ -82,9 +82,9 @@ export function LearnView() {
       >
         <div className="col-span-4 md:col-span-8">
           <span className="eyebrow text-muted-foreground">On this page</span>
-          <ul className="mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ul className="mt-3 flex flex-wrap gap-2">
             {TOC.map((item) => (
-              <li key={item.id} className="shrink-0">
+              <li key={item.id}>
                 <a
                   href={`#${item.id}`}
                   className={cn(
