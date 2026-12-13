@@ -13,12 +13,15 @@ export default function AvailabilityBadge({
       {availability === 'null' ? null : (
         <Badge
           className={cn({
-            'opacity-100': availability === 'true' || availability === 'false',
+            // Neon / Paper & Ink `--up` — only for this success chip, not primary blue.
+            'border-transparent bg-up-soft text-up opacity-100':
+              availability === 'true',
+            'opacity-100': availability === 'false',
             'opacity-50': availability === 'loading',
           })}
           variant={
             availability === 'true'
-              ? 'default'
+              ? 'outline'
               : availability === 'loading'
                 ? 'outline'
                 : 'destructive'
