@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 const TEAM = [
   {
     name: 'Noel Alfaro',
-    role: 'Founder · Courtside',
+    role: 'Founder · Courtside & Combine',
     github: 'https://github.com/noelalfaro',
     avatar: 'https://avatars.githubusercontent.com/u/56320635?v=4',
   },
