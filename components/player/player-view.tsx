@@ -116,23 +116,22 @@ export function PlayerView({ player }: { player: Player }) {
         aria-label="Pulse Rating"
         className="page-grid items-stretch gap-y-6"
       >
-        <div className="border-border bg-card col-span-4 flex flex-col gap-5 rounded-xl border p-5 md:col-span-8 md:p-6 lg:col-span-4">
-          <div>
-            <span className="eyebrow text-muted-foreground">Pulse Rating</span>
-            {/* Number + 7-day change share one row so the PR isn’t stranded alone. */}
-            <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-2">
-              <PrNumber value={pr} />
-              <div className="flex flex-col gap-1 pb-1">
-                <span className="eyebrow text-muted-foreground">7-day</span>
-                {change != null ? (
-                  <ChangePill value={change} />
-                ) : (
-                  <span className="text-muted-foreground text-sm">—</span>
-                )}
-              </div>
+        <div className="border-border bg-card col-span-4 flex flex-col rounded-xl border p-5 md:col-span-8 md:p-6 lg:col-span-4">
+          <span className="eyebrow text-muted-foreground text-center">
+            Pulse Rating
+          </span>
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 py-4">
+            <PrNumber value={pr} />
+            <div className="flex flex-col items-center gap-1">
+              <span className="eyebrow text-muted-foreground">7-day</span>
+              {change != null ? (
+                <ChangePill value={change} />
+              ) : (
+                <span className="text-muted-foreground text-sm">—</span>
+              )}
             </div>
           </div>
-          <div className="mt-auto flex flex-col gap-2">
+          <div className="flex flex-col gap-2">
             <ComingSoonButton size="lg" className="w-full">
               Buy <ArrowUpIcon className="size-4" aria-hidden="true" />
             </ComingSoonButton>
