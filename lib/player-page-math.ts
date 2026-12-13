@@ -51,3 +51,49 @@ export function playerDisplayName(player: Player) {
 export function currentPr(series: PrPricePoint[]) {
   return getCurrentPrPrice(series)?.score ?? null;
 }
+
+export function didNotPlay(game: PlayerStats): boolean {
+  const comment = (game.comment ?? '').toUpperCase();
+  if (/\bDNP\b|\bDND\b|DID NOT PLAY|DID NOT DRESS/.test(comment)) {
+    return true;
+  }
+  const minutes = (game.min ?? '').trim();
+  const noMinutes = minutes === '' || minutes === '0' || minutes === '00:00';
+  return noMinutes && (game.points ?? 0) === 0 && (game.prScore === 0 || game.prScore == null);
+}
+
+export function formatGamePr(game: PlayerStats): string {
+  if (didNotPlay(game)) return 'DNP';
+  if (game.prScore == null) return '—';
+  return Number(game.prScore).toFixed(1);
+}
+
+/** DNP/DND for a PR chart quote that may carry matched box-score fields. */
+export function didNotPlayPrPoint(
+  point: Pick<PrPricePoint, 'points' | 'min' | 'comment'>,
+): boolean {
+  const comment = (point.comment ?? '').toUpperCase();
+  if (/\bDNP\b|\bDND\b|DID NOT PLAY|DID NOT DRESS/.test(comment)) {
+    return true;
+  }
+  const minutes = (point.min ?? '').trim();
+  const noMinutes = minutes === '' || minutes === '0' || minutes === '00:00';
+  return noMinutes && (point.points ?? 0) === 0;
+}
+
+/** Chart row payload: PR quote plus game context for the hover tooltip. */
+export function toPrChartPoint(point: PrPricePoint, index: number) {
+  return {
+    label: point.label,
+    score: point.score,
+    pointKey: index,
+    points: point.points,
+    assists: point.assists,
+    rebounds: point.rebounds,
+    opp: point.opp ?? null,
+    gameResult: point.gameResult ?? null,
+    min: point.min,
+    comment: point.comment ?? null,
+    isDNP: didNotPlayPrPoint(point),
+  };
+}

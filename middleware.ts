@@ -14,6 +14,26 @@ const PUBLIC_PATHS = new Set([
   '/sitemap.xml',
 ]);
 
+function isPublicPath(pathname: string): boolean {
+  if (PUBLIC_PATHS.has(pathname)) return true;
+  if (pathname.startsWith('/blog/')) return true;
+  return false;
+}
+
+function isAuthedAppPath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/explore') ||
+    pathname.startsWith('/players') ||
+    pathname.startsWith('/users') ||
+    pathname.startsWith('/onboarding') ||
+    pathname.startsWith('/settings') ||
+    pathname.startsWith('/notifications') ||
+    pathname.startsWith('/player-not-found') ||
+    pathname.startsWith('/api/')
+  );
+}
+
 const PUBLIC_API_PREFIXES = [
   '/api/auth/',
   '/api/uploadthing',
@@ -52,7 +72,7 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (PUBLIC_PATHS.has(pathname)) {
+  if (isPublicPath(pathname)) {
     return NextResponse.next();
   }
 
@@ -63,11 +83,6 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const sessionCookie = getSessionCookie(req);
-  if (!sessionCookie) {
-    return NextResponse.redirect(new URL('/login', req.url));
-  }
-
   const playerId = playerIdFromPath(pathname);
   if (playerId === null) return missingPlayerResponse(req);
   if (typeof playerId === 'number') {
@@ -75,8 +90,15 @@ export default async function middleware(req: NextRequest) {
       if (!(await playerRowExists(playerId))) return missingPlayerResponse(req);
     } catch {
       console.error('Player lookup failed');
-      return NextResponse.next();
     }
+  }
+
+  const sessionCookie = getSessionCookie(req);
+  if (!sessionCookie) {
+    if (isAuthedAppPath(pathname)) {
+      return NextResponse.redirect(new URL('/login', req.url));
+    }
+    return NextResponse.next();
   }
 
   return NextResponse.next();

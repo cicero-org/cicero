@@ -14,6 +14,12 @@ import {
   type RawTransaction,
   type TimeRange,
 } from '@/lib/dashboard-math';
+import {
+  SCORE_QUOTE_LIMIT,
+  SCORES_PER_PLAYER,
+  changeOverWindow,
+  groupScoresByPlayer,
+} from '@/lib/quote-window';
 
 export type DashboardData = {
   holdings: HoldingRow[];
@@ -25,25 +31,8 @@ export type DashboardData = {
   picks: PlayerQuote[];
 };
 
-function buildFallbackSeries(totalValue: number, dayChange: number): Record<TimeRange, PortfolioPoint[]> {
-  const prev = Math.max(0, totalValue - dayChange);
-  const lerp = (start: number, end: number, steps: string[]) =>
-    steps.map((label, index) => {
-      const t = steps.length <= 1 ? 1 : index / (steps.length - 1);
-      // Slight deterministic curve between start and end
-      const wave = Math.sin(t * Math.PI) * (end - start) * 0.15;
-      return {
-        label,
-        value: Number(Math.max(0, start + (end - start) * t + wave).toFixed(2)),
-      };
-    });
-
-  return {
-    '1D': lerp(prev, totalValue, ['Open', '11a', '1p', '3p', '5p', 'Now']),
-    '1W': lerp(totalValue * 0.96, totalValue, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today']),
-    '1M': lerp(totalValue * 0.91, totalValue, ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4', 'Today']),
-    All: lerp(totalValue * 0.84, totalValue, ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Now']),
-  };
+function emptySeries(): Record<TimeRange, PortfolioPoint[]> {
+  return { '1D': [], '1W': [], '1M': [], All: [] };
 }
 
 export async function fetchDashboardData(userId: string): Promise<DashboardData> {
@@ -60,20 +49,17 @@ export async function fetchDashboardData(userId: string): Promise<DashboardData>
       })
       .from(ciceroScores)
       .orderBy(desc(ciceroScores.calculated_at))
-      .limit(300),
+      .limit(SCORE_QUOTE_LIMIT),
   ]);
 
-  // Group up to 2 most recent scores per player to compute latest PR and change.
-  const scoresByPlayer = new Map<number, number[]>();
-  for (const row of recentScores) {
-    const val = Number(row.score);
-    if (!Number.isFinite(val)) continue;
-    const list = scoresByPlayer.get(row.playerId) ?? [];
-    if (list.length < 2) {
-      list.push(val);
-      scoresByPlayer.set(row.playerId, list);
-    }
-  }
+  const scoresByPlayer = groupScoresByPlayer(
+    recentScores.map((row) => ({
+      playerId: row.playerId,
+      score: Number(row.score),
+      calculatedAt: row.calculatedAt,
+    })),
+    SCORES_PER_PLAYER,
+  );
 
   const candidateIds = new Set<number>([
     ...scoresByPlayer.keys(),
@@ -108,11 +94,9 @@ export async function fetchDashboardData(userId: string): Promise<DashboardData>
 
   const quotesByPlayer = new Map<number, PlayerQuote>();
   for (const p of playerRows) {
-    const scores = scoresByPlayer.get(p.id) ?? [];
-    const latest = scores[0] ?? 0;
-    const previous = scores[1] ?? latest;
-    const change = latest - previous;
-    const changePct = previous > 0 ? (change / previous) * 100 : 0;
+    const quotes = scoresByPlayer.get(p.id) ?? [];
+    const { latest, earlier, changePct } = changeOverWindow(quotes);
+    const change = latest - earlier;
 
     quotesByPlayer.set(p.id, {
       id: p.id,
@@ -163,7 +147,7 @@ export async function fetchDashboardData(userId: string): Promise<DashboardData>
     totalValue,
     dayChange,
     dayChangePct,
-    seriesByRange: buildFallbackSeries(totalValue, dayChange),
+    seriesByRange: emptySeries(),
     topPerformers,
     picks,
   };
@@ -208,7 +192,7 @@ export function buildDevPreviewHoldings(base: DashboardData): DashboardData {
     totalValue,
     dayChange,
     dayChangePct,
-    seriesByRange: buildFallbackSeries(totalValue, dayChange),
+    seriesByRange: emptySeries(),
     topPerformers: rankTopPerformers(Array.from(syntheticQuotes.values()), 4),
     picks: unique.filter((p) => !ownedIds.has(p.id)).slice(0, 4),
   };

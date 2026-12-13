@@ -146,6 +146,12 @@ function HoldingsDashboard({
             </span>
           </div>
 
+          {series.length === 0 ? (
+            <p className="text-body text-muted-foreground flex h-52 items-center md:h-56">
+              Portfolio history appears once holdings have real quotes — we
+              don&apos;t invent a curve.
+            </p>
+          ) : (
           <ChartContainer
             config={valueChartConfig}
             className="h-52 w-full md:h-56"
@@ -197,6 +203,7 @@ function HoldingsDashboard({
               />
             </LineChart>
           </ChartContainer>
+          )}
         </div>
       </section>
 

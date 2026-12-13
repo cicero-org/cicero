@@ -1,17 +1,5 @@
-import { Link } from 'next-view-transitions';
-import { Frown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { NotFoundView } from '@/components/not-found-view';
 
 export default function NotFound() {
-  return (
-    <div className="w-full items-center">
-      <h2 className="font-display text-6xl">
-        404 Not Found <Frown className="inline" size={64} />
-      </h2>
-
-      <Button asChild>
-        <Link href="/">Go Home</Link>
-      </Button>
-    </div>
-  );
+  return <NotFoundView />;
 }
