@@ -101,7 +101,7 @@ Target, not built here. A top bar on every page: the wordmark on the left, and D
 
 The avatar has an unread dot. Its dropdown holds My profile, Notifications (with an unread count), Settings, and Log out. The dropdown is a popover and does not sit on the grid.
 
-At 390px the wordmark, Dashboard, Explore, and avatar fit, so there is no menu button.
+Below `md` (768px), navigation and account links collapse into a single morphing hamburger menu on the right (carrying the unread dot when signed in) so the full 20px EB Garamond wordmark fits cleanly down to 320px.
 
 ## Region spans
 
