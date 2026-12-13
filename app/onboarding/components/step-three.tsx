@@ -9,7 +9,6 @@ import {
   OnboardingFormValues,
 } from '@/app/onboarding/components/onboarding-form';
 import { UseFormReturn } from 'react-hook-form';
-import { MorphButton } from '@/components/auth/morph-button';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 
@@ -203,21 +202,24 @@ export function StepThree({
         <div className="border-border flex gap-2 border-t pt-4">
           <Button
             type="button"
-            className="flex-1"
+            className="h-9 flex-1"
             variant="outline"
             onClick={onBack}
           >
             Back
           </Button>
-          <div className="flex-1">
-            <MorphButton
-              text="Complete Profile"
-              variant="default"
-              type="submit"
-              isLoading={isLoading}
-              isAvailable={isUsernameAvailable}
-            />
-          </div>
+          <Button
+            type="submit"
+            className="h-9 flex-1"
+            disabled={
+              isLoading ||
+              isUsernameAvailable === 'false' ||
+              isUsernameAvailable === 'loading' ||
+              isUsernameAvailable === 'null'
+            }
+          >
+            {isLoading ? 'Saving…' : 'Complete Profile'}
+          </Button>
         </div>
       </div>
     </div>
