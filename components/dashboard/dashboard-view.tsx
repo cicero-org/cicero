@@ -268,8 +268,9 @@ function EmptyDashboard({
               Build your first portfolio
             </h1>
             <p className="text-body text-muted-foreground max-w-prose">
-              Invest in NBA players whose PR Score you expect to climb. Browse
-              live stats and online sentiment, then add your first positions.
+              Follow NBA players whose Pulse Rating you expect to climb. Stats
+              and ratings are live; sentiment, watchlists, and trading are
+              coming.
             </p>
           </div>
 
