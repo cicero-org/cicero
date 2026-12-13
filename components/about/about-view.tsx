@@ -100,7 +100,8 @@ export function AboutView() {
             Contact
           </h2>
           <p className="text-body text-muted-foreground mt-3 max-w-[65ch]">
-            Questions, feedback, or press — reach out on X.
+            Questions, feedback, or just wanna reach out? Find me on X
+            (Twitter).
           </p>
           <Button asChild className="mt-4">
             <a
