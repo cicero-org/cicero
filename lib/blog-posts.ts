@@ -20,7 +20,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'how-we-think-about-pr',
     title: 'How we think about Pulse Rating',
     excerpt:
-      'Stats meet sentiment. A short note on what moves PR and what does not.',
+      'A short note on what moves Pulse Rating today — game stats — and what is coming next.',
   },
   {
     slug: 'building-a-public-record',

@@ -8,8 +8,8 @@ import { cn } from '@/lib/utils';
 
 const TOC = [
   { id: 'what-pr-is', label: 'What PR is', short: 'What PR is' },
-  { id: 'buying-and-selling', label: 'Buying and selling', short: 'Buying' },
-  { id: 'how-prices-move', label: 'How prices move', short: 'Prices move' },
+  { id: 'whats-live', label: "What's live", short: "What's live" },
+  { id: 'whats-coming', label: "What's coming", short: 'Coming' },
   { id: 'faq', label: 'FAQ', short: 'FAQ' },
 ] as const;
 
@@ -18,24 +18,24 @@ const EXPLAINERS = [
     id: 'what-pr-is',
     title: 'What PR is',
     body: [
-      'Pulse Rating (PR) is a live score for a player’s potential. It combines on-court stats with sentiment from how people talk about them online.',
-      'A higher PR means the market currently prices that prospect as stronger. Numbers use Geist Mono so you can scan them as data.',
+      'Pulse Rating (PR) is a live score for a player’s on-court potential, built from game stats. Higher PR means stronger recent production in the numbers we have today.',
+      'Online sentiment is planned as a second input. It is not in the score yet.',
     ],
   },
   {
-    id: 'buying-and-selling',
-    title: 'Buying and selling',
+    id: 'whats-live',
+    title: "What's live",
     body: [
-      'You buy when you believe a player’s PR will rise, and sell when you think the market has gone too far.',
-      'Your portfolio is a public track record of those calls — scouting with skin in the game, not tips.',
+      'Browse players, follow scouts, and read live ratings, season averages, and game logs.',
+      'Explore ranks prospects by PR and recent change. Those numbers come from the Combine pipeline, not from a simulated market.',
     ],
   },
   {
-    id: 'how-prices-move',
-    title: 'How prices move',
+    id: 'whats-coming',
+    title: "What's coming",
     body: [
-      'Prices move when PR moves: breakout nights, injuries, draft buzz, and shifts in online reputation all feed the score.',
-      'Watch the chart and the change label together. Color alone never tells the story — arrows and signs do.',
+      'Watchlists, buying, and selling are not live. Buttons on player pages are placeholders until trading ships.',
+      'When they do, your public profile will be a track record of those calls — scouting with skin in the game, not tips. Prospect Portfolio is a simulation, not real money.',
     ],
   },
 ] as const;
@@ -43,19 +43,23 @@ const EXPLAINERS = [
 const FAQ = [
   {
     q: 'What is Prospect Portfolio?',
-    a: 'A web app where you invest in NBA players’ potential through Pulse Rating — game stats plus online reputation — and build a public record of your calls.',
+    a: 'A web app for following NBA players through Pulse Rating — a live stats-based score — and, later, building a public record of your calls.',
   },
   {
-    q: 'What dictates a player’s Pulse Rating?',
-    a: 'Recent performance and social sentiment. Positivity and strong play push PR up; negativity and poor stretches pull it down.',
+    q: 'What dictates a player’s Pulse Rating today?',
+    a: 'Recent on-court stats. Sentiment from online reputation is coming and is not in PR yet.',
+  },
+  {
+    q: 'Can I buy and sell players?',
+    a: 'Not yet. Trading, watchlists, and sentiment are coming. Stats and ratings are live.',
   },
   {
     q: 'Is this real money?',
-    a: 'No. Prospect Portfolio is a simulation market for proving your eye for talent. Portfolio value is for comparison, not cash.',
+    a: 'No. Prospect Portfolio is a simulation. When trading ships, portfolio value is for comparison, not cash.',
   },
   {
     q: 'Why did we build this?',
-    a: 'To make public belief about a player’s potential visible and tradable — so you can show your work when you call the next big thing.',
+    a: 'To make belief about a player’s potential visible — first as ratings, later as a public track record when you call the next big thing.',
   },
 ] as const;
 
@@ -66,16 +70,15 @@ export function LearnView() {
         <div className="col-span-4 md:col-span-8 lg:col-span-12">
           <span className="eyebrow text-muted-foreground">Learn</span>
           <h1 className="font-display text-title text-foreground mt-2 lg:text-display lg:leading-[1.05]">
-            How the market works
+            How Pulse Rating works
           </h1>
           <p className="text-body text-muted-foreground mt-3 max-w-[65ch]">
-            Pulse Rating, buying and selling, and how prices move — the basics
-            before you build a portfolio.
+            Stats and ratings are live. Sentiment, watchlists, and trading are
+            coming. This is a simulation — not real money.
           </p>
         </div>
       </section>
 
-      {/* Mobile / tablet: chip TOC */}
       <nav
         aria-label="On this page"
         className="page-grid lg:hidden"
@@ -101,7 +104,6 @@ export function LearnView() {
       </nav>
 
       <div className="page-grid items-start gap-y-10">
-        {/* Desktop sticky TOC */}
         <nav
           aria-label="Table of contents"
           className="border-border sticky top-20 col-span-3 hidden self-start border-t pt-4 lg:block"
