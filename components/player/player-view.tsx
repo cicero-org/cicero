@@ -30,6 +30,7 @@ import {
   lastGames,
   playerDisplayName,
   prChange7d,
+  toPrChartPoint,
 } from '@/lib/player-page-math';
 import { cn } from '@/lib/utils';
 
@@ -57,11 +58,7 @@ export function PlayerView({ player }: { player: Player }) {
   const teamLine = [player.team_city, player.team_name]
     .filter(Boolean)
     .join(' ');
-  const chartData = series.map((point, index) => ({
-    label: point.label,
-    score: point.score,
-    pointKey: index,
-  }));
+  const chartData = series.map((point, index) => toPrChartPoint(point, index));
   const seriesAvg =
     series.length > 0
       ? series.reduce((sum, point) => sum + point.score, 0) / series.length

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatGamePr, prChange7d } from '@/lib/player-page-math';
+import {
+  didNotPlayPrPoint,
+  formatGamePr,
+  prChange7d,
+  toPrChartPoint,
+} from '@/lib/player-page-math';
 import type { PlayerStats, PrPricePoint } from '@/lib/definitions';
 
 function point(score: number, daysAgo: number): PrPricePoint {
@@ -78,5 +83,47 @@ describe('formatGamePr', () => {
 
   it('shows a real score when the player played', () => {
     expect(formatGamePr(game({ prScore: 18 }))).toBe('18.0');
+  });
+});
+
+describe('toPrChartPoint', () => {
+  it('flags DNP and carries box-score fields for the tooltip', () => {
+    const row = toPrChartPoint(
+      {
+        ...point(0, 0),
+        label: 'Dec 08',
+        points: 0,
+        assists: 0,
+        rebounds: 0,
+        opp: 'BOS',
+        gameResult: 'W',
+        min: '0',
+        comment: 'DNP - Rest',
+      },
+      3,
+    );
+    expect(row.isDNP).toBe(true);
+    expect(row.opp).toBe('BOS');
+    expect(row.gameResult).toBe('W');
+    expect(didNotPlayPrPoint(row)).toBe(true);
+  });
+
+  it('keeps played games for PTS / AST / REB', () => {
+    const row = toPrChartPoint(
+      {
+        ...point(27, 0),
+        label: 'Dec 13',
+        points: 24,
+        assists: 2,
+        rebounds: 4,
+        opp: 'CLE',
+        gameResult: 'W',
+        min: '34:12',
+      },
+      0,
+    );
+    expect(row.isDNP).toBe(false);
+    expect(row.points).toBe(24);
+    expect(row.min).toBe('34:12');
   });
 });
