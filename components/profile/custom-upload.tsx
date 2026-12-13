@@ -16,17 +16,19 @@ interface CustomUploadProps {
   currentImageUrl: string | null | undefined;
   altText: string;
   onUploadComplete: (url: string) => void;
-  /** `sm` fits edit dialogs; default keeps the large cropper size. */
-  size?: 'sm' | 'lg';
+  /** `sm` fits edit dialogs; `md` for onboarding; default keeps the large cropper. */
+  size?: 'sm' | 'md' | 'lg';
 }
 
 const SIZE_CLASS = {
   sm: 'size-24',
+  md: 'size-32 md:size-36',
   lg: 'size-[175px] md:size-[200px] lg:size-[225px]',
 } as const;
 
 const SIZE_SIZES = {
   sm: '96px',
+  md: '(max-width: 768px) 128px, 144px',
   lg: '(max-width: 768px) 175px, (max-width: 1024px) 200px, 225px',
 } as const;
 
