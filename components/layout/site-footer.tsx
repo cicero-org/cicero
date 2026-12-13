@@ -9,7 +9,7 @@ const FOOTER_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-border mt-16 border-t">
+    <footer className="border-border border-t">
       <div className="page-grid py-8">
         <div className="col-span-4 flex flex-col gap-4 md:col-span-8 lg:col-span-12">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
