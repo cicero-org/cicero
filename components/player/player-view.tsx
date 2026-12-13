@@ -185,7 +185,7 @@ export function PlayerView({ player }: { player: Player }) {
                   <ChartContainer config={chartConfig} className="h-full w-full">
                     <LineChart
                       data={chartData}
-                      margin={{ top: 8, left: 4, right: 8, bottom: 0 }}
+                      margin={{ top: 8, left: 4, right: 20, bottom: 4 }}
                       accessibilityLayer
                     >
                       <CartesianGrid
@@ -200,6 +200,7 @@ export function PlayerView({ player }: { player: Player }) {
                         tickLine={false}
                         axisLine={false}
                         minTickGap={28}
+                        padding={{ left: 8, right: 12 }}
                       />
                       <YAxis
                         width={28}
