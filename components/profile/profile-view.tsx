@@ -34,13 +34,13 @@ export function ProfileView({
         <div className="border-border col-span-4 border-b pb-4 md:col-span-8 lg:col-span-12">
           <div className="flex items-start justify-between gap-3 md:gap-6">
             <div className="flex min-w-0 items-start gap-3 md:gap-4">
-              <div className="border-border-strong relative size-14 shrink-0 overflow-hidden rounded-full border md:size-16">
+              <div className="border-border-strong relative size-20 shrink-0 overflow-hidden rounded-full border md:size-24">
                 <Image
                   src={user.picture ?? DEFAULT_IMAGE}
                   alt=""
                   fill
                   className="object-cover"
-                  sizes="64px"
+                  sizes="96px"
                   priority
                 />
               </div>
