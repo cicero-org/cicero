@@ -31,7 +31,7 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <body className={bodyFontClassName}>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <main className="container flex min-h-[100svh] w-full max-w-7xl flex-col items-center px-[1rem] pt-16 pb-8 lg:px-[2rem]">
               {children}
             </main>

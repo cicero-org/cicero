@@ -28,7 +28,7 @@ export default async function RootLayout({
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body className={bodyFontClassName}>
         <QueryProvider>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <main className="page flex h-fit w-full flex-col md:h-screen">
               <Nav />
               {children}

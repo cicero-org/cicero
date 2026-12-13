@@ -24,7 +24,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <body className={bodyFontClassName}>
-          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <main className="page flex min-h-[100svh] w-full flex-col">
               {children}
             </main>

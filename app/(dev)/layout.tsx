@@ -15,7 +15,7 @@ export default function DevLayout({
   return (
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <body className={bodyFontClassName}>
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
         </ThemeProvider>
       </body>
