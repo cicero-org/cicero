@@ -101,13 +101,8 @@ export function TopBar({
           </Link>
 
           <div className="flex shrink-0 items-center gap-1 md:gap-6">
-            {/* Signed-out: all links stay visible down to 390px (no menu). */}
-            <div
-              className={cn(
-                'items-center',
-                signedIn ? 'hidden gap-6 md:flex' : 'flex gap-2.5 sm:gap-4 md:gap-6',
-              )}
-            >
+            {/* Desktop primary links; mobile uses the hamburger for both auth states. */}
+            <div className="hidden items-center gap-6 md:flex">
               {desktopLinks.map((link) => {
                 const active = isCurrent(pathname, link.href);
                 return (
@@ -117,7 +112,6 @@ export function TopBar({
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'text-body inline-flex min-h-11 items-center justify-center rounded-sm transition-[color] duration-100 ease',
-                      signedIn ? '' : 'text-[13px] md:text-body',
                       active
                         ? 'text-foreground'
                         : 'text-muted-foreground hover:text-foreground',
@@ -130,39 +124,40 @@ export function TopBar({
               })}
             </div>
 
-            {signedIn ? (
-              <>
-                <NavMenu
-                  pathname={pathname}
-                  signedIn={signedIn}
-                  username={username}
-                  displayName={displayName}
-                  picture={picture}
-                  unread={unread}
-                  profileHref={profileHref}
-                  onLogOut={logOut}
-                />
-                <AvatarMenu
-                  username={username}
-                  displayName={displayName}
-                  picture={picture}
-                  unread={unread}
-                  profileHref={profileHref}
-                  onLogOut={logOut}
-                />
-              </>
-            ) : (
+            {!signedIn ? (
               <Link
                 href="/login"
                 aria-current={signInActive ? 'page' : undefined}
                 className={cn(
-                  'border-border-strong text-foreground hover:bg-secondary inline-flex h-8 items-center rounded-md border px-2.5 text-[13px] font-medium transition-[background-color,color] duration-100 ease md:h-9 md:px-3.5 md:text-body',
+                  'border-border-strong text-foreground hover:bg-secondary hidden h-9 items-center rounded-md border px-3.5 text-body font-medium transition-[background-color,color] duration-100 ease md:inline-flex',
                   focusRing,
                 )}
               >
                 Sign in
               </Link>
-            )}
+            ) : null}
+
+            <NavMenu
+              pathname={pathname}
+              signedIn={signedIn}
+              username={username}
+              displayName={displayName}
+              picture={picture}
+              unread={unread}
+              profileHref={profileHref}
+              onLogOut={logOut}
+            />
+
+            {signedIn ? (
+              <AvatarMenu
+                username={username}
+                displayName={displayName}
+                picture={picture}
+                unread={unread}
+                profileHref={profileHref}
+                onLogOut={logOut}
+              />
+            ) : null}
           </div>
         </div>
       </div>
