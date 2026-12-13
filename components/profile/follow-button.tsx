@@ -3,13 +3,16 @@
 import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { follow, unfollow } from '@/app/(main)/actions/followActions';
+import { cn } from '@/lib/utils';
 
 export function FollowButton({
   followeeId,
   initialIsFollowing,
+  className,
 }: {
   followeeId: string;
   initialIsFollowing: boolean;
+  className?: string;
 }) {
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const [isPending, startTransition] = useTransition();
@@ -31,7 +34,12 @@ export function FollowButton({
   }
 
   return (
-    <Button className="w-11/12" onClick={handleClick} disabled={isPending}>
+    <Button
+      size="lg"
+      className={cn('w-full md:w-auto', className)}
+      onClick={handleClick}
+      disabled={isPending}
+    >
       {isFollowing ? 'Unfollow' : 'Follow'}
     </Button>
   );

@@ -30,8 +30,15 @@ import { useState } from 'react';
 import { CustomUpload } from '@/components/profile/custom-upload';
 import { revalidateUserProfile } from '@/app/(main)/actions/actions';
 import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
-export const EditProfileDialog = ({ user }: { user: User }) => {
+export const EditProfileDialog = ({
+  user,
+  className,
+}: {
+  user: User;
+  className?: string;
+}) => {
   const router = useRouter();
   const [newProfileImageUrl, setNewProfileImageUrl] = useState<
     string | undefined
@@ -83,8 +90,14 @@ export const EditProfileDialog = ({ user }: { user: User }) => {
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger className="border-input bg-background text-foreground ring-offset-background hover:bg-secondary/50 hover:text-secondary-foreground inline-flex w-11/12 cursor-pointer items-center justify-center rounded-md border text-sm font-medium whitespace-nowrap shadow-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50">
-          Edit Profile
+        <DialogTrigger asChild>
+          <Button
+            variant="outline"
+            size="lg"
+            className={cn('w-full md:w-auto', className)}
+          >
+            Edit Profile
+          </Button>
         </DialogTrigger>
         <DialogContent className="text-start sm:max-w-[425px]">
           <DialogHeader className="text-start">

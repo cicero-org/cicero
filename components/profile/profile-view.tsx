@@ -32,72 +32,74 @@ export function ProfileView({
     <div className="flex flex-col gap-8 py-6 md:gap-10 md:py-8 lg:gap-12 lg:py-10">
       {/* Profile header — 12 / 8 / 4 */}
       <section aria-label="Profile header" className="page-grid">
-        <div className="border-border col-span-4 flex flex-col gap-4 border-b pb-5 md:col-span-8 md:flex-row md:items-center md:justify-between lg:col-span-12">
-          <div className="flex min-w-0 items-center gap-4">
-            <div className="border-border-strong relative size-20 shrink-0 overflow-hidden rounded-full border md:size-24">
-              <Image
-                src={user.picture ?? DEFAULT_IMAGE}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="96px"
-                priority
-              />
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-display text-title text-foreground truncate lg:text-display lg:leading-[1.05]">
-                {user.display_name || user.username}
-              </h1>
-              <p className="text-body text-muted-foreground mt-1">
-                @{user.username}
-                {followsYou ? (
-                  <span className="bg-muted text-muted-foreground ml-2 rounded-sm px-1.5 py-0.5 text-xs">
-                    Follows you
+        <div className="border-border col-span-4 border-b pb-5 md:col-span-8 lg:col-span-12">
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
+            <div className="flex min-w-0 items-start gap-4">
+              <div className="border-border-strong relative size-16 shrink-0 overflow-hidden rounded-full border sm:size-20 md:size-24">
+                <Image
+                  src={user.picture ?? DEFAULT_IMAGE}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="96px"
+                  priority
+                />
+              </div>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <h1 className="font-display text-title text-foreground lg:text-display lg:leading-[1.05]">
+                  {user.display_name || user.username}
+                </h1>
+                <p className="text-body text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>@{user.username}</span>
+                  {favoriteTeam ? (
+                    <>
+                      <span aria-hidden="true" className="text-border-strong">
+                        ·
+                      </span>
+                      <span>{favoriteTeam}</span>
+                    </>
+                  ) : null}
+                  {followsYou ? (
+                    <span className="bg-muted text-muted-foreground rounded-sm px-1.5 py-0.5 text-xs">
+                      Follows you
+                    </span>
+                  ) : null}
+                </p>
+                <p className="text-body mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                  <span>
+                    <span className="num text-foreground">{followerCount}</span>{' '}
+                    <span className="text-muted-foreground">Followers</span>
                   </span>
+                  <span>
+                    <span className="num text-foreground">{followingCount}</span>{' '}
+                    <span className="text-muted-foreground">Following</span>
+                  </span>
+                </p>
+                {bio ? (
+                  <p className="text-body text-foreground mt-3 max-w-[48ch]">
+                    {bio}
+                  </p>
                 ) : null}
-              </p>
-              {favoriteTeam ? (
-                <p className="text-body text-muted-foreground mt-1">
-                  {favoriteTeam}
-                </p>
-              ) : null}
-              {bio ? (
-                <p className="text-body text-foreground mt-2 max-w-[48ch]">
-                  {bio}
-                </p>
-              ) : (
-                <p className="text-body text-muted-foreground mt-2">
-                  No bio yet.
-                </p>
-              )}
-              <div className="text-body mt-3 flex flex-wrap gap-4">
-                <span>
-                  <span className="num text-foreground">{followerCount}</span>{' '}
-                  <span className="text-muted-foreground">Followers</span>
-                </span>
-                <span>
-                  <span className="num text-foreground">{followingCount}</span>{' '}
-                  <span className="text-muted-foreground">Following</span>
-                </span>
               </div>
             </div>
-          </div>
 
-          <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
-            {viewingOwnProfile ? (
-              <>
-                <EditProfileDialog user={user} />
-                <UserSettings user={user} />
-              </>
-            ) : (
-              <>
-                <FollowButton
-                  followeeId={user.id}
-                  initialIsFollowing={isFollowingUser}
-                />
-                <UserDialog user={user} />
-              </>
-            )}
+            <div className="flex w-full shrink-0 items-center gap-2 md:w-auto">
+              {viewingOwnProfile ? (
+                <>
+                  <EditProfileDialog user={user} className="flex-1 md:flex-none" />
+                  <UserSettings user={user} />
+                </>
+              ) : (
+                <>
+                  <FollowButton
+                    followeeId={user.id}
+                    initialIsFollowing={isFollowingUser}
+                    className="flex-1 md:flex-none"
+                  />
+                  <UserDialog user={user} />
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>

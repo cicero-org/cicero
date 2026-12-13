@@ -12,11 +12,24 @@ import { Label } from '@/components/ui/label';
 import { MoreVertical } from 'lucide-react';
 import { LogoutButton } from '@/components/auth/logout-button';
 import { ModeToggle } from '@/components/theme/dark-mode-toggle';
+import { cn } from '@/lib/utils';
 
-export const UserSettings = ({ user }: { user: User }) => {
+export const UserSettings = ({
+  user,
+  className,
+}: {
+  user: User;
+  className?: string;
+}) => {
   return (
     <Dialog>
-      <DialogTrigger className="border-input bg-background text-foreground ring-offset-background hover:bg-secondary/50 hover:text-secondary-foreground focus-visible:ring-ring inline-flex h-10 cursor-pointer items-center justify-center rounded-md border px-1 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50">
+      <DialogTrigger
+        className={cn(
+          'border-input bg-background text-foreground ring-offset-background hover:bg-secondary/50 hover:text-secondary-foreground focus-visible:ring-ring inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-md border text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50',
+          className,
+        )}
+        aria-label="Settings"
+      >
         <MoreVertical />
       </DialogTrigger>
 
