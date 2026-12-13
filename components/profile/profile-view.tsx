@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import { EditProfileDialog } from '@/components/profile/edit-profile-dialog';
 import { UserSettings } from '@/components/profile/user-settings-dialog';
 import UserDialog from '@/components/profile/user-dialog';
 import { FollowButton } from '@/components/profile/follow-button';
@@ -46,7 +45,7 @@ export function ProfileView({
                 />
               </div>
               <div className="min-w-0 flex-1 pt-0.5">
-                <h1 className="font-display text-title text-foreground lg:text-display lg:leading-[1.05]">
+                <h1 className="font-display text-title text-foreground leading-[1.15]">
                   {user.display_name || user.username}
                 </h1>
                 <p className="text-body text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -83,18 +82,14 @@ export function ProfileView({
               </div>
             </div>
 
-            <div className="flex w-full shrink-0 items-center gap-2 md:w-auto">
+            <div className="flex shrink-0 items-center gap-2 self-start">
               {viewingOwnProfile ? (
-                <>
-                  <EditProfileDialog user={user} className="flex-1 md:flex-none" />
-                  <UserSettings user={user} />
-                </>
+                <UserSettings user={user} />
               ) : (
                 <>
                   <FollowButton
                     followeeId={user.id}
                     initialIsFollowing={isFollowingUser}
-                    className="flex-1 md:flex-none"
                   />
                   <UserDialog user={user} />
                 </>

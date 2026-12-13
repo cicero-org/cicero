@@ -23,13 +23,14 @@ export default function UserDialog({
   return (
     <Dialog>
       <DialogTrigger
+        type="button"
         className={cn(
-          'border-input bg-background text-foreground ring-offset-background hover:bg-secondary/50 hover:text-secondary-foreground focus-visible:ring-ring inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-md border text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50',
+          'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           className,
         )}
         aria-label="More actions"
       >
-        <MoreVertical />
+        <MoreVertical className="size-5" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
