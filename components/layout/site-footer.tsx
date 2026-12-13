@@ -22,7 +22,7 @@ export function SiteFooter() {
             ))}
           </nav>
           <p className="text-body text-muted-foreground max-w-[48ch]">
-            A simulation. Stats and ratings are live. Not real money.
+            Follow the players you believe in and watch Pulse Rating move.
           </p>
         </div>
       </div>
