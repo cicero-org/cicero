@@ -57,9 +57,12 @@ export function LandingView({ sample }: { sample: LandingSamplePlayer | null }) 
               trading are coming.
             </p>
           </div>
-          <div>
+          <div className="flex flex-wrap items-center gap-3">
             <Button asChild size="lg">
               <Link href="/login">Sign in with Google</Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link href={'/explore' as Route}>Explore</Link>
             </Button>
           </div>
         </div>

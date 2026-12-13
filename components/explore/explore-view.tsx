@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useDebouncedCallback } from 'use-debounce';
-import { searchAction } from '@/app/(main)/explore/actions';
+import { searchAction } from '@/app/(public)/(with-nav)/explore/actions';
 import { ChangePill } from '@/components/dashboard/change-pill';
 import {
   compositeOutput,

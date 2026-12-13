@@ -23,11 +23,17 @@ const APP_LINKS = [
   { href: '/explore', label: 'Explore' },
 ] as const;
 
-/** Marketing / content — signed-out primary nav; signed-in hamburger “more”. */
-const SITE_LINKS = [
+/** Marketing — signed-in hamburger “more”. */
+const MARKETING_LINKS = [
   { href: '/learn', label: 'Learn' },
   { href: '/blog', label: 'Blog' },
   { href: '/about-us', label: 'About' },
+] as const;
+
+/** Browse + marketing — signed-out primary nav. */
+const SITE_LINKS = [
+  { href: '/explore', label: 'Explore' },
+  ...MARKETING_LINKS,
 ] as const;
 
 const focusRing =
@@ -53,6 +59,14 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Landing already has an Explore CTA in the hero — omit it from the top nav there. */
+function siteLinksForPath(pathname: string): readonly NavLink[] {
+  if (pathname === '/') {
+    return SITE_LINKS.filter((link) => link.href !== '/explore');
+  }
+  return SITE_LINKS;
+}
+
 function avatarInitial(username: string | null, displayName: string | null) {
   const source = username?.trim() || displayName?.trim() || '';
   return source.slice(0, 1).toUpperCase() || '?';
@@ -71,7 +85,9 @@ export function TopBar({
     ? Math.max(0, Math.trunc(unreadCount))
     : 0;
   const profileHref = username ? `/users/${username}` : null;
-  const desktopLinks: readonly NavLink[] = signedIn ? APP_LINKS : SITE_LINKS;
+  const desktopLinks: readonly NavLink[] = signedIn
+    ? APP_LINKS
+    : siteLinksForPath(pathname);
   const homeHref = signedIn ? '/dashboard' : '/';
   const signInActive = isCurrent(pathname, '/login');
 
@@ -192,7 +208,9 @@ function NavMenu({
   onLogOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const primaryLinks: readonly NavLink[] = signedIn ? APP_LINKS : SITE_LINKS;
+  const primaryLinks: readonly NavLink[] = signedIn
+    ? APP_LINKS
+    : siteLinksForPath(pathname);
   const triggerLabel = open
     ? 'Close navigation menu'
     : signedIn && unread > 0
@@ -273,7 +291,7 @@ function NavMenu({
               <a href={SETTINGS_HREF}>Settings</a>
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-border" />
-            {SITE_LINKS.map((link) => {
+            {MARKETING_LINKS.map((link) => {
               const active = isCurrent(pathname, link.href);
               return (
                 <DropdownMenuItem

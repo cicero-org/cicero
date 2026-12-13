@@ -14,6 +14,7 @@ type ProfileViewProps = {
   followerCount: number;
   followingCount: number;
   followsYou: boolean;
+  signedIn?: boolean;
 };
 
 export function ProfileView({
@@ -23,6 +24,7 @@ export function ProfileView({
   followerCount,
   followingCount,
   followsYou,
+  signedIn = true,
 }: ProfileViewProps) {
   const bio = user.bio?.trim() || null;
   const favoriteTeam = user.favorite_team?.trim() || null;
@@ -90,8 +92,10 @@ export function ProfileView({
                   <FollowButton
                     followeeId={user.id}
                     initialIsFollowing={isFollowingUser}
+                    signedIn={signedIn}
+                    returnTo={`/users/${user.username}`}
                   />
-                  <UserDialog user={user} />
+                  {signedIn ? <UserDialog user={user} /> : null}
                 </>
               )}
             </div>
