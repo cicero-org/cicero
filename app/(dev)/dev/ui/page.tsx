@@ -19,10 +19,10 @@ const SWATCHES: { name: string; note: string }[] = [
   { name: 'muted-foreground', note: 'Secondary text' },
   { name: 'border', note: 'Hairline' },
   { name: 'border-strong', note: 'Controls' },
-  { name: 'primary', note: 'Rim orange fill' },
+  { name: 'primary', note: 'Pulse blue fill' },
   { name: 'primary-foreground', note: 'On primary' },
-  { name: 'brand', note: 'Rim orange' },
-  { name: 'brand-text', note: 'Orange as text' },
+  { name: 'brand', note: 'Pulse blue' },
+  { name: 'brand-text', note: 'Blue as text' },
   { name: 'ring', note: 'Focus' },
   { name: 'secondary', note: 'Secondary fill' },
   { name: 'accent', note: 'Hover wash' },
@@ -204,8 +204,8 @@ export default function UiGalleryPage() {
       <p className="eyebrow">Paper &amp; Ink</p>
       <h1 className="mt-2 font-display text-display">UI gallery</h1>
       <p className="mt-3 max-w-[560px] text-body text-muted-foreground">
-        Tokens, type, and the current Button, Badge, and Card. Light is the
-        default. The right column is the same sheet in dark.
+        Tokens, type, and the current Button, Badge, and Card. System theme is
+        the default. The right column is the same sheet in dark.
       </p>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
