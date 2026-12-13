@@ -205,9 +205,9 @@ export function ExploreView({ data }: { data: ExploreData }) {
 
   return (
     <div className="flex flex-col gap-6 py-6 md:gap-8 md:py-8">
-      {/* Region 1: Search header (4 / 8 / 12) */}
+      {/* Region 1: Editorial search header (4 / 8 / 12) */}
       <section aria-label="Search prospects" className="page-grid">
-        <div className="border-border bg-card col-span-4 flex flex-col gap-5 rounded-md border p-6 md:col-span-8 lg:col-span-12 lg:p-7">
+        <div className="border-border col-span-4 flex flex-col gap-5 border-b pb-6 md:col-span-8 md:pb-8 lg:col-span-12">
           <div className="flex flex-col gap-1.5">
             <span className="text-eyebrow text-muted-foreground">Explore</span>
             <h1 className="font-display text-title text-foreground">
@@ -244,7 +244,7 @@ export function ExploreView({ data }: { data: ExploreData }) {
                     ? `explore-search-option-${activeIndex}`
                     : undefined
                 }
-                className="border-border-strong bg-background text-body text-foreground placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full rounded-md border pr-9 pl-9 outline-none focus-visible:ring-2"
+                className="border-border-strong bg-card text-body text-foreground placeholder:text-muted-foreground focus-visible:ring-ring h-10 w-full rounded-md border pr-9 pl-9 outline-none focus-visible:ring-2"
               />
               {query ? (
                 <button
