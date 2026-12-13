@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { OAuthLogin } from '@/components/auth/oauth-login';
 
 export default function Login() {
@@ -14,7 +15,9 @@ export default function Login() {
             next.
           </p>
           <div className="mt-6">
-            <OAuthLogin />
+            <Suspense fallback={null}>
+              <OAuthLogin />
+            </Suspense>
           </div>
         </section>
       </div>

@@ -116,6 +116,25 @@ describe('deriveExploreBuckets', () => {
     // Paolo (37.7 PRA / 64 PR = 0.589) vs Walker (24.7 PRA / 42 PR = 0.588); Luka (88.5 PR) excluded by PR < 65
     expect(underrated.map((p) => p.id)).toEqual([2, 3]);
   });
+
+  it('keeps Rising this week to positive movers only', () => {
+    const mixed: ExplorePlayer[] = [
+      ...SAMPLE,
+      {
+        ...SAMPLE[0],
+        id: 9,
+        name: 'Flat Line',
+        shortName: 'F. Line',
+        change7d: 0,
+        pr: 90,
+      },
+    ];
+    const { trendingUp, falling } = deriveExploreBuckets(mixed, 10);
+    expect(trendingUp.every((p) => p.change7d > 0)).toBe(true);
+    expect(falling.every((p) => p.change7d < 0)).toBe(true);
+    expect(trendingUp.map((p) => p.id)).toEqual([1, 3]);
+    expect(falling.map((p) => p.id)).toEqual([2]);
+  });
 });
 
 describe('explore category helpers', () => {

@@ -43,14 +43,14 @@ export function AboutView() {
               take, but with a track record?
             </p>
             <p className="text-body text-muted-foreground">
-              We turned that into a market. Pulse Rating blends on-court stats
-              with online reputation so you can buy and sell belief in a
-              prospect&apos;s potential. Your portfolio is the scouting report.
+              We turned that into a live rating. Pulse Rating is built from
+              on-court stats today. Sentiment from online reputation, plus
+              watchlists and trading, are coming next.
             </p>
             <p className="text-body text-muted-foreground">
-              Courtside is the product you sign into. Combine is the data
-              pipeline behind the scores. Together they make potential visible
-              and tradable.
+              Courtside is the product you sign into. Combine is the pipeline
+              that computes the rating; Courtside reads it. Together they make
+              potential visible — and, later, tradable as a public record.
             </p>
           </div>
         </article>

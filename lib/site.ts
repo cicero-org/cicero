@@ -2,6 +2,7 @@ const PRODUCTION_SITE_URL = 'https://cicero-coral.vercel.app';
 
 export const PUBLIC_SITEMAP_PATHS = [
   '/',
+  '/explore',
   '/learn',
   '/about-us',
   '/blog',
@@ -10,11 +11,8 @@ export const PUBLIC_SITEMAP_PATHS = [
 
 export const DISALLOWED_PATHS = [
   '/dashboard',
-  '/explore',
   '/notifications',
   '/settings',
-  '/players',
-  '/users',
   '/onboarding',
   '/login/agent',
   '/api',

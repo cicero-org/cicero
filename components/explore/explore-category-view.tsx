@@ -97,7 +97,11 @@ export function ExploreCategoryView({
 
           {players.length === 0 ? (
             <p className="text-body text-muted-foreground py-6">
-              Scores will appear after the next refresh.
+              {category === 'trending-up'
+                ? 'No players are up over the last week.'
+                : category === 'falling'
+                  ? 'No players are down over the last week.'
+                  : 'Scores will appear after the next refresh.'}
             </p>
           ) : (
             <div className="w-full overflow-x-auto">
@@ -127,7 +131,7 @@ export function ExploreCategoryView({
                         isUnderrated && 'hidden md:table-cell',
                       )}
                     >
-                      7D
+                      ~7D
                     </th>
                     <th className="eyebrow text-muted-foreground hidden px-3 py-2.5 text-right font-medium lg:table-cell">
                       Trend

@@ -17,21 +17,23 @@ export const EXPLORE_CATEGORY_META: Record<
     eyebrow: 'Trending up',
     title: 'Rising this week',
     rationale:
-      'Prospects posting the steepest 7-day PR Score gains. Strong recent box-score runs and surging online buzz are pushing their market value up.',
-    criteria: 'Ranked by 7-day PR Score % change (highest first).',
+      'Prospects posting the steepest 7-day Pulse Rating gains. Strong recent box-score runs are moving the score up.',
+    criteria:
+      'Ranked by Pulse Rating % change over about 7 days (highest first). Only players whose rating went up.',
   },
   falling: {
     eyebrow: 'Falling',
     title: 'Cooling off',
     rationale:
-      'Prospects with the sharpest 7-day PR Score dips. Useful for spotting buy-the-dip entry points or trimming positions before momentum slides further.',
-    criteria: 'Ranked by 7-day PR Score % change (steepest drop first).',
+      'Prospects with the sharpest 7-day Pulse Rating dips. Useful for spotting cooling production before you watch them more closely.',
+    criteria:
+      'Ranked by Pulse Rating % change over about 7 days (steepest drop first). Only players whose rating went down.',
   },
   underrated: {
     eyebrow: 'Underrated',
     title: 'High output, lower PR',
     rationale:
-      'Prospects producing heavy box-score stats whose PR Score has not caught up yet. When on-court output outpaces sentiment, these are the cleanest buy-low candidates.',
+      'Prospects producing heavy box-score stats whose Pulse Rating has not caught up yet. On-court output is ahead of the score.',
     criteria:
       'Prioritizes prospects with 20+ PRA (PPG + RPG + APG) and PR under 65, ranked by PRA ÷ PR.',
   },
@@ -139,10 +141,12 @@ export function deriveExploreBuckets(
   const withScores = players.filter((p) => p.pr > 0);
 
   const trendingUp = [...withScores]
+    .filter((p) => p.change7d > 0)
     .sort((a, b) => b.change7d - a.change7d || b.pr - a.pr)
     .slice(0, limit);
 
   const falling = [...withScores]
+    .filter((p) => p.change7d < 0)
     .sort((a, b) => a.change7d - b.change7d || a.pr - b.pr)
     .slice(0, limit);
 

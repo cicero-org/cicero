@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useDebouncedCallback } from 'use-debounce';
-import { searchAction } from '@/app/(main)/explore/actions';
+import { searchAction } from '@/app/(public)/(with-nav)/explore/actions';
 import { ChangePill } from '@/components/dashboard/change-pill';
 import {
   compositeOutput,
@@ -521,7 +521,7 @@ export function ExploreView({ data }: { data: ExploreData }) {
                     </th>
                     <th className="eyebrow text-muted-foreground py-2.5 pl-3 text-right font-medium lg:px-3">
                       <SortHeader
-                        label="7D"
+                        label="~7D"
                         active={sortKey === 'change7d'}
                         direction={sortDir}
                         onClick={() => handleSort('change7d')}
@@ -639,7 +639,11 @@ function DiscoveryCard({
 
         {players.length === 0 ? (
           <p className="text-body text-muted-foreground py-2">
-            Scores will appear after the next refresh.
+            {title === 'Rising this week'
+              ? 'No players are up over the last week.'
+              : title === 'Cooling off'
+                ? 'No players are down over the last week.'
+                : 'Scores will appear after the next refresh.'}
           </p>
         ) : (
           <ul className="divide-border divide-y">
