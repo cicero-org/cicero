@@ -9,8 +9,6 @@ import {
   OnboardingFormValues,
 } from '@/app/onboarding/components/onboarding-form';
 import { UseFormReturn } from 'react-hook-form';
-import { Card } from '@/components/ui/card';
-import { MorphButton } from '@/components/auth/morph-button';
 import { Button } from '@/components/ui/button';
 import { Combobox } from '@/components/ui/combobox';
 
@@ -156,16 +154,21 @@ export function StepThree({
   isUsernameAvailable,
 }: StepThreeProps) {
   return (
-    <Card className="gap-2 p-6">
-      <h2 className="font-display mb-4 text-xl md:text-2xl">Who You Got? </h2>
+    <div className="flex flex-col gap-4">
+      <div>
+        <p className="eyebrow text-muted-foreground">Step 3 of 3</p>
+        <h2 className="font-display text-heading text-foreground mt-1 italic">
+          Who you got?
+        </h2>
+      </div>
 
-      <div className="space-y-5">
+      <div className="space-y-4">
         <FormField
           control={form.control}
           name="favorite_team"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Favorite NBA Team</FormLabel>
+              <FormLabel>Favorite NBA team</FormLabel>
               <Combobox
                 options={nbaTeamsOptions}
                 onChange={field.onChange}
@@ -182,8 +185,8 @@ export function StepThree({
           control={form.control}
           name="goat"
           render={({ field }) => (
-            <FormItem className="mb-3 flex flex-col">
-              <FormLabel>Who's your GOAT?</FormLabel>
+            <FormItem className="flex flex-col">
+              <FormLabel>Who&apos;s your GOAT?</FormLabel>
               <Combobox
                 options={nbaGreatsOptions}
                 onChange={field.onChange}
@@ -196,28 +199,29 @@ export function StepThree({
           )}
         />
 
-        <div className="flex justify-between gap-2">
-          <div className="w-1/2">
-            <Button
-              type="button"
-              className="w-full p-6 text-base"
-              variant="outline"
-              onClick={onBack}
-            >
-              Back
-            </Button>
-          </div>
-          <div className="w-1/2">
-            <MorphButton
-              text="Complete Profile"
-              variant="default"
-              type="submit"
-              isLoading={isLoading}
-              isAvailable={isUsernameAvailable}
-            />
-          </div>
+        <div className="border-border flex gap-2 border-t pt-4">
+          <Button
+            type="button"
+            className="h-9 flex-1"
+            variant="outline"
+            onClick={onBack}
+          >
+            Back
+          </Button>
+          <Button
+            type="submit"
+            className="h-9 flex-1"
+            disabled={
+              isLoading ||
+              isUsernameAvailable === 'false' ||
+              isUsernameAvailable === 'loading' ||
+              isUsernameAvailable === 'null'
+            }
+          >
+            {isLoading ? 'Saving…' : 'Complete Profile'}
+          </Button>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

@@ -5,30 +5,9 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { handleError } from '@/lib/error/handle';
 import z from 'zod';
-import {
-  Form,
-  FormField,
-  FormItem,
-  FormControl,
-  FormMessage,
-  FormLabel,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+import { Form } from '@/components/ui/form';
 import { useDebounce } from 'use-debounce';
-import AvailabilityBadge from '@/components/auth/availability-badge';
-import { MorphButton } from '@/components/auth/morph-button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Toggle } from '@/components/ui/toggle';
-import { CustomUpload } from '@/components/profile/custom-upload';
-import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'motion/react';
-import Link from 'next/link';
 import { StepOne } from '@/app/onboarding/components/step-one';
 import { StepThree } from '@/app/onboarding/components/step-three';
 import { StepTwo } from '@/app/onboarding/components/step-two';
@@ -42,39 +21,6 @@ const reservedRoutes = [
   'login',
   'onboarding',
   'players',
-];
-
-const nbaTeams = [
-  'Atlanta Hawks',
-  'Boston Celtics',
-  'Brooklyn Nets',
-  'Charlotte Hornets',
-  'Chicago Bulls',
-  'Cleveland Cavaliers',
-  'Dallas Mavericks',
-  'Denver Nuggets',
-  'Detroit Pistons',
-  'Golden State Warriors',
-  'Houston Rockets',
-  'Indiana Pacers',
-  'LA Clippers',
-  'Los Angeles Lakers',
-  'Memphis Grizzlies',
-  'Miami Heat',
-  'Milwaukee Bucks',
-  'Minnesota Timberwolves',
-  'New Orleans Pelicans',
-  'New York Knicks',
-  'Oklahoma City Thunder',
-  'Orlando Magic',
-  'Philadelphia 76ers',
-  'Phoenix Suns',
-  'Portland Trail Blazers',
-  'Sacramento Kings',
-  'San Antonio Spurs',
-  'Toronto Raptors',
-  'Utah Jazz',
-  'Washington Wizards',
 ];
 
 const socialPlatforms = ['X (Twitter)', 'Threads', 'BlueSky'] as const;
@@ -192,6 +138,7 @@ export default function OnboardingForm({
     const checkUsernameAvailability = async (usernameToTest: string) => {
       if (usernameToTest.length < 3) {
         setIsUsernameAvailable('null');
+        form.clearErrors('username');
         return;
       }
       const regex = /^[a-zA-Z0-9]+$/;
@@ -221,8 +168,11 @@ export default function OnboardingForm({
           );
         }
         const data = await response.json();
-        setIsUsernameAvailable(data.isAvailable ? 'true' : 'false');
-        if (!data.isAvailable) {
+        if (data.isAvailable) {
+          setIsUsernameAvailable('true');
+          form.clearErrors('username');
+        } else {
+          setIsUsernameAvailable('false');
           form.setError('username', {
             type: 'manual',
             message: 'This username is already taken.',
@@ -243,6 +193,7 @@ export default function OnboardingForm({
       checkUsernameAvailability(debouncedUsername);
     } else {
       setIsUsernameAvailable('null');
+      form.clearErrors('username');
     }
     return () => controller.abort();
   }, [debouncedUsername, form]);
@@ -293,6 +244,8 @@ export default function OnboardingForm({
 
   const handleUsernameChange = (value: string) => {
     setUsernameForCheck(value);
+    // Drop stale errors immediately so chip + message stay in sync while we re-check.
+    form.clearErrors('username');
     if (value.length >= 3) {
       setIsUsernameAvailable('loading');
     } else {
@@ -301,48 +254,60 @@ export default function OnboardingForm({
   };
 
   return (
-    <>
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="col-span-4 row-span-1 flex w-full justify-center md:col-start-2"
+    <Form {...form}>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="border-border flex w-full flex-col border-t pt-4"
+      >
+        <div
+          className="bg-muted mb-4 h-1 w-full overflow-hidden rounded-full"
+          role="progressbar"
+          aria-valuenow={step}
+          aria-valuemin={1}
+          aria-valuemax={3}
+          aria-label={`Step ${step} of 3`}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={step}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25, ease: 'easeInOut' }}
-              className="flex w-full flex-col"
-            >
-              {step === 1 && (
-                <StepOne
-                  form={form}
-                  isUsernameAvailable={isUsernameAvailable}
-                  onNext={handleNextStep}
-                  onUsernameChange={handleUsernameChange}
-                />
-              )}
-              {step === 2 && (
-                <StepTwo
-                  form={form}
-                  onNext={handleNextStep}
-                  onBack={handleBackStep}
-                />
-              )}
-              {step === 3 && (
-                <StepThree
-                  form={form}
-                  onBack={handleBackStep}
-                  isLoading={submissionStatus.type === 'loading'}
-                  isUsernameAvailable={isUsernameAvailable}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </form>
-      </Form>
-    </>
+          <div
+            className="bg-primary h-1 rounded-full transition-[width] duration-300 ease-out"
+            style={{ width: `${(step / 3) * 100}%` }}
+          />
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={step}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="flex w-full flex-col"
+          >
+            {step === 1 && (
+              <StepOne
+                form={form}
+                isUsernameAvailable={isUsernameAvailable}
+                onNext={handleNextStep}
+                onUsernameChange={handleUsernameChange}
+              />
+            )}
+            {step === 2 && (
+              <StepTwo
+                form={form}
+                onNext={handleNextStep}
+                onBack={handleBackStep}
+              />
+            )}
+            {step === 3 && (
+              <StepThree
+                form={form}
+                onBack={handleBackStep}
+                isLoading={submissionStatus.type === 'loading'}
+                isUsernameAvailable={isUsernameAvailable}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </form>
+    </Form>
   );
 }
