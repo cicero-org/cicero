@@ -1,28 +1,28 @@
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default async function loading() {
+export default function Loading() {
   return (
-    <div className="flex h-fit w-full min-w-0 flex-col gap-2 md:grid md:grid-cols-8">
-      <Card className="bg-card text-card-foreground col-span-1 flex w-full min-w-0 flex-col items-center justify-start gap-0 rounded-xl border shadow-xs md:col-span-3 lg:col-span-2">
-        <CardHeader className="flex w-full flex-col items-center justify-center gap-0 pb-0">
-          <div className="relative flex h-[200px] w-[200px]"></div>
-
-          <div className="flex w-full flex-col items-start">
-            <CardTitle className="font-display text-2xl"></CardTitle>
-            <CardDescription></CardDescription>
+    <div className="flex flex-col gap-8 py-6 md:gap-10 md:py-8 lg:gap-12 lg:py-10">
+      <section className="page-grid">
+        <div className="border-border col-span-4 flex items-center gap-4 border-b pb-5 md:col-span-8 lg:col-span-12">
+          <Skeleton className="size-20 shrink-0 rounded-full md:size-24" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-4 w-64 max-w-full" />
           </div>
-        </CardHeader>
-        <CardContent className="flex w-full grow flex-col justify-center"></CardContent>
-      </Card>
-      <Card className="flex min-w-0 grow flex-col md:col-span-5 md:flex-row lg:col-span-6">
-        <CardHeader className="text-3xl"></CardHeader>
-      </Card>
+          <Skeleton className="hidden h-10 w-28 md:block" />
+        </div>
+      </section>
+
+      <section className="page-grid gap-y-6">
+        <Skeleton className="col-span-4 h-56 rounded-md md:col-span-8 lg:col-span-8" />
+        <Skeleton className="col-span-4 h-40 rounded-md md:col-span-8 lg:col-span-4" />
+      </section>
+
+      <section className="page-grid">
+        <Skeleton className="col-span-4 h-48 rounded-md md:col-span-8 lg:col-span-12" />
+      </section>
     </div>
   );
 }
