@@ -9,7 +9,7 @@ export default function WithNavLayout({
   return (
     <div className="flex flex-1 flex-col">
       <Nav />
-      <div className="flex-1">{children}</div>
+      <div className="flex flex-1 flex-col">{children}</div>
       <SiteFooter />
     </div>
   );
