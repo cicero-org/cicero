@@ -29,7 +29,7 @@ export default async function RootLayout({
       <body className={bodyFontClassName}>
         <QueryProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <main className="page flex h-fit w-full flex-col md:h-screen">
+            <main className="page flex min-h-screen w-full flex-col">
               <Nav />
               {children}
             </main>
