@@ -25,7 +25,7 @@ export default function RootLayout({
       >
         <body className={bodyFontClassName}>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-            <main className="container flex h-[100svh] w-full max-w-7xl flex-col px-[1rem] lg:px-[2rem]">
+            <main className="page flex min-h-[100svh] w-full flex-col">
               {children}
             </main>
             <Toaster />
