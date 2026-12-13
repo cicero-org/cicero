@@ -117,7 +117,13 @@ export function PlayerView({ player }: { player: Player }) {
         className="page-grid items-stretch gap-y-6"
       >
         <div className="border-border bg-card col-span-4 flex flex-col rounded-xl border p-5 md:col-span-8 md:p-6 lg:col-span-4">
-          <span className="eyebrow text-muted-foreground">Pulse Rating</span>
+          {/* Same header stack as the chart card so eyebrows/titles share a baseline. */}
+          <div className="shrink-0">
+            <span className="eyebrow text-muted-foreground">Pulse Rating</span>
+            <h2 className="font-display text-heading text-foreground mt-1 italic">
+              Current
+            </h2>
+          </div>
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-4">
             <PrNumber value={pr} />
             <div className="flex flex-col items-center gap-1">
@@ -144,18 +150,18 @@ export function PlayerView({ player }: { player: Player }) {
         </div>
 
         <div className="border-border bg-card col-span-4 flex min-h-[220px] flex-col rounded-xl border p-5 md:col-span-8 md:p-6 lg:col-span-8">
-          <div className="mb-4">
+          <div className="shrink-0">
             <span className="eyebrow text-muted-foreground">PR chart</span>
             <h2 className="font-display text-heading text-foreground mt-1 italic">
               Last {Math.min(series.length, 30) || 30} games
             </h2>
           </div>
           {series.length === 0 ? (
-            <p className="text-body text-muted-foreground">
+            <p className="text-body text-muted-foreground mt-4">
               No Pulse Rating history yet for this player.
             </p>
           ) : (
-            <div className="min-h-0 flex-1">
+            <div className="mt-4 min-h-0 flex-1">
               <ResponsiveContainer width="100%" height={180}>
                 <ChartContainer config={chartConfig} className="h-full w-full">
                   <LineChart
