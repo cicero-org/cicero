@@ -155,7 +155,7 @@ export function StepThree({
   isUsernameAvailable,
 }: StepThreeProps) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div>
         <p className="eyebrow text-muted-foreground">Step 3 of 3</p>
         <h2 className="font-display text-heading text-foreground mt-1 italic">
@@ -163,7 +163,7 @@ export function StepThree({
         </h2>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-4">
         <FormField
           control={form.control}
           name="favorite_team"
@@ -200,7 +200,7 @@ export function StepThree({
           )}
         />
 
-        <div className="border-border flex gap-2 border-t pt-5">
+        <div className="border-border flex gap-2 border-t pt-4">
           <Button
             type="button"
             className="flex-1"

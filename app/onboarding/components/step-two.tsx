@@ -24,7 +24,7 @@ const socialPlatforms = ['X (Twitter)', 'Threads', 'BlueSky'] as const;
 
 export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div>
         <p className="eyebrow text-muted-foreground">Step 2 of 3</p>
         <h2 className="font-display text-heading text-foreground mt-1 italic">
@@ -32,7 +32,7 @@ export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
         </h2>
       </div>
 
-      <div className="space-y-5">
+      <div className="space-y-4">
         <FormField
           control={form.control}
           name="age"
@@ -110,7 +110,7 @@ export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
           )}
         />
 
-        <div className="border-border flex gap-2 border-t pt-5">
+        <div className="border-border flex gap-2 border-t pt-4">
           <Button
             type="button"
             variant="outline"

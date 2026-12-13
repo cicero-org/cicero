@@ -250,10 +250,10 @@ export default function OnboardingForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="border-border flex w-full flex-col border-t pt-6"
+        className="border-border flex w-full flex-col border-t pt-4"
       >
         <div
-          className="bg-muted mb-6 h-1 w-full overflow-hidden rounded-full"
+          className="bg-muted mb-4 h-1 w-full overflow-hidden rounded-full"
           role="progressbar"
           aria-valuenow={step}
           aria-valuemin={1}

@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import '../globals.css';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import { ViewTransitions } from 'next-view-transitions';
+import Nav from '@/components/layout/nav';
+import { SiteFooter } from '@/components/layout/site-footer';
 import { bodyFontClassName, fontVariables, robotoFont } from '@/lib/fonts';
 import { Toaster } from '@/components/ui/toaster';
 import { auth } from '@/lib/auth';
@@ -24,6 +26,8 @@ export default async function RootLayout({
 }>) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) redirect('/login');
+  // Completed users belong in the app; incomplete users stay here (and (main)
+  // still redirects incomplete sessions back to /onboarding).
   if (session.user.onboarding_status) redirect('/dashboard');
 
   return (
@@ -36,7 +40,11 @@ export default async function RootLayout({
         <body className={bodyFontClassName}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <main className="page flex min-h-dvh w-full flex-col">
-              {children}
+              <div className="flex flex-1 flex-col">
+                <Nav />
+                <div className="flex flex-1 flex-col">{children}</div>
+                <SiteFooter />
+              </div>
             </main>
             <Toaster />
           </ThemeProvider>
