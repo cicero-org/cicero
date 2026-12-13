@@ -5,7 +5,7 @@ export default function Loading() {
     <div className="flex flex-col gap-5 py-4 md:gap-6 md:py-5 lg:gap-6 lg:py-6">
       <section className="page-grid">
         <div className="border-border col-span-4 flex items-start gap-3 border-b pb-4 md:col-span-8 md:gap-4 lg:col-span-12">
-          <Skeleton className="size-28 shrink-0 rounded-full md:size-32" />
+          <Skeleton className="size-16 shrink-0 rounded-full md:size-32" />
           <div className="flex-1 space-y-1.5">
             <Skeleton className="h-7 w-40" />
             <Skeleton className="h-4 w-28" />
