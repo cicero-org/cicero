@@ -10,6 +10,16 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      offset={{
+        bottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
+        right: "max(1rem, env(safe-area-inset-right, 0px))",
+        left: "max(1rem, env(safe-area-inset-left, 0px))",
+      }}
+      mobileOffset={{
+        bottom: "max(1rem, env(safe-area-inset-bottom, 0px))",
+        right: "max(1rem, env(safe-area-inset-right, 0px))",
+        left: "max(1rem, env(safe-area-inset-left, 0px))",
+      }}
       toastOptions={{
         classNames: {
           toast:

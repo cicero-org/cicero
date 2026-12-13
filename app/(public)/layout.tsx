@@ -4,6 +4,9 @@ import { ThemeProvider } from '@/components/theme/theme-provider';
 import { ViewTransitions } from 'next-view-transitions';
 import { bodyFontClassName, fontVariables, robotoFont } from '@/lib/fonts';
 import { Toaster } from '@/components/ui/toaster';
+import { viewport } from '@/lib/viewport';
+
+export { viewport };
 
 export const metadata: Metadata = {
   title: 'Prospect Portfolio',
@@ -25,7 +28,7 @@ export default function RootLayout({
       >
         <body className={bodyFontClassName}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <main className="page flex min-h-[100svh] w-full flex-col">
+            <main className="page flex min-h-dvh w-full flex-col">
               {children}
             </main>
             <Toaster />
