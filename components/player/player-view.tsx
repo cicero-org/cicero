@@ -116,7 +116,7 @@ export function PlayerView({ player }: { player: Player }) {
         aria-label="Pulse Rating"
         className="page-grid items-stretch gap-y-6"
       >
-        <div className="border-border bg-card col-span-4 flex flex-col rounded-xl border p-5 md:col-span-8 md:p-6 lg:col-span-4">
+        <div className="col-span-4 flex flex-col md:col-span-8 lg:col-span-4">
           {/* Same header stack as the chart card so eyebrows/titles share a baseline. */}
           <div className="shrink-0">
             <span className="eyebrow text-muted-foreground">Pulse Rating</span>
@@ -149,7 +149,7 @@ export function PlayerView({ player }: { player: Player }) {
           </div>
         </div>
 
-        <div className="border-border bg-card col-span-4 flex min-h-[220px] flex-col rounded-xl border p-5 md:col-span-8 md:p-6 lg:col-span-8">
+        <div className="col-span-4 flex min-h-[220px] flex-col md:col-span-8 lg:col-span-8">
           <div className="shrink-0">
             <span className="eyebrow text-muted-foreground">PR chart</span>
             <h2 className="font-display text-heading text-foreground mt-1 italic">
@@ -297,7 +297,7 @@ export function PlayerView({ player }: { player: Player }) {
           )}
         </div>
 
-        <aside className="border-border bg-card col-span-4 rounded-xl border p-5 md:col-span-8 md:p-6 lg:col-span-4">
+        <aside className="col-span-4 md:col-span-8 lg:col-span-4">
           <span className="eyebrow text-muted-foreground">Sentiment</span>
           <h2 className="font-display text-heading text-foreground mt-1 italic">
             Online reputation
