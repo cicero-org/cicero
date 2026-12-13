@@ -11,12 +11,26 @@ import {
 import { Label } from '@/components/ui/label';
 import { MoreVertical, ShieldX } from 'lucide-react';
 import { User } from '@/lib/definitions';
+import { cn } from '@/lib/utils';
 
-export default function UserDialog({ user }: { user: User }) {
+export default function UserDialog({
+  user,
+  className,
+}: {
+  user: User;
+  className?: string;
+}) {
   return (
     <Dialog>
-      <DialogTrigger className="border-input bg-background text-foreground ring-offset-background hover:bg-secondary/50 hover:text-secondary-foreground focus-visible:ring-ring inline-flex h-10 items-center justify-center rounded-md border px-1 py-2 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50">
-        <MoreVertical />
+      <DialogTrigger
+        type="button"
+        className={cn(
+          'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+          className,
+        )}
+        aria-label="More actions"
+      >
+        <MoreVertical className="size-5" />
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
@@ -28,7 +42,7 @@ export default function UserDialog({ user }: { user: User }) {
                 <Label htmlFor="share" className="mb-1 text-right">
                   Share
                 </Label>
-                <p className="text-muted-text text-xs">
+                <p className="text-muted-foreground text-xs">
                   Copy link to {user.username}'s profile.
                 </p>
               </div>
@@ -39,7 +53,7 @@ export default function UserDialog({ user }: { user: User }) {
                 <Label htmlFor="block" className="mb-1 text-right">
                   Block
                 </Label>
-                <p className="text-muted-text text-xs">Block this account.</p>
+                <p className="text-muted-foreground text-xs">Block this account.</p>
               </div>
               <Button variant={'outline'}>
                 <ShieldX />

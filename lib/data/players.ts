@@ -67,7 +67,7 @@ export async function fetchPlayerDataByID(id: number): Promise<Player | null> {
         .from(ciceroScores)
         .where(eq(ciceroScores.player_id, id))
         .orderBy(desc(ciceroScores.calculated_at))
-        .limit(20),
+        .limit(40),
     ]);
 
   if (playerResult.length === 0) {
@@ -77,7 +77,7 @@ export async function fetchPlayerDataByID(id: number): Promise<Player | null> {
   const player = playerResult[0];
   const pictureUrl = `https://ak-static.cms.nba.com/wp-content/uploads/headshots/nba/latest/1040x760/${id}.png`;
   const stats = statsResult || [];
-  const pr_price_series = buildPrPriceSeries(ciceroScoreResult, stats);
+  const pr_price_series = buildPrPriceSeries(ciceroScoreResult, stats, 30);
 
   try {
     return playerSchema.parse({

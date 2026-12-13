@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import '../globals.css';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import { ViewTransitions } from 'next-view-transitions';
-import { Roboto } from 'next/font/google';
-const roboto = Roboto({ subsets: ['latin'], variable: '--font-roboto' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+import { bodyFontClassName, fontVariables, robotoFont } from '@/lib/fonts';
 import { Toaster } from '@/components/ui/toaster';
+import { viewport } from '@/lib/viewport';
+
+export { viewport };
 
 export const metadata: Metadata = {
   title: 'Prospect Portfolio',
@@ -21,10 +21,14 @@ export default function RootLayout({
 }>) {
   return (
     <ViewTransitions>
-      <html lang="en" className={` ${inter.variable} ${roboto.variable}`}>
-        <body className={`${inter.className}`}>
+      <html
+        lang="en"
+        className={`${fontVariables} ${robotoFont.variable}`}
+        suppressHydrationWarning
+      >
+        <body className={bodyFontClassName}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <main className="container flex h-[100svh] w-full max-w-7xl flex-col px-[1rem] lg:px-[2rem]">
+            <main className="page flex min-h-dvh w-full flex-col">
               {children}
             </main>
             <Toaster />

@@ -157,7 +157,7 @@ export function StepThree({
 }: StepThreeProps) {
   return (
     <Card className="gap-2 p-6">
-      <h2 className="mb-4 text-xl font-bold md:text-2xl">Who You Got? </h2>
+      <h2 className="font-display mb-4 text-xl md:text-2xl">Who You Got? </h2>
 
       <div className="space-y-5">
         <FormField

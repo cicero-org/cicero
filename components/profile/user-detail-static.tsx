@@ -6,7 +6,6 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import Image from 'next/image';
-import { EditProfileDialog } from '@/components/profile/edit-profile-dialog';
 import { UserSettings } from '@/components/profile/user-settings-dialog';
 import React from 'react';
 import { FollowButton } from '@/components/profile/follow-button';
@@ -45,7 +44,9 @@ const UserDetailStatic = ({
         </div>
 
         <div className="flex w-full flex-col items-start">
-          <CardTitle className="text-2xl">{user.display_name}</CardTitle>
+          <CardTitle className="font-display text-2xl">
+            {user.display_name}
+          </CardTitle>
           <CardDescription>@{user.username}</CardDescription>
           <span className={`mt-1 rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground ${followsYou ? 'visible' : 'invisible'}`}>
             Follows you
@@ -55,17 +56,16 @@ const UserDetailStatic = ({
       <CardContent className="flex w-full grow flex-col justify-center gap-3">
         <div className="flex gap-4 text-sm">
           <span>
-            <span className="font-semibold">{followerCount}</span>{' '}
+            <span className="num">{followerCount}</span>{' '}
             <span className="text-muted-foreground">Followers</span>
           </span>
           <span>
-            <span className="font-semibold">{followingCount}</span>{' '}
+            <span className="num">{followingCount}</span>{' '}
             <span className="text-muted-foreground">Following</span>
           </span>
         </div>
         {user.id === loggedInUser?.id ? (
-          <div className="flex justify-between gap-1">
-            <EditProfileDialog user={user} />
+          <div className="flex justify-end gap-1">
             <UserSettings user={user} />
           </div>
         ) : (

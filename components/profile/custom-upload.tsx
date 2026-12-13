@@ -16,12 +16,25 @@ interface CustomUploadProps {
   currentImageUrl: string | null | undefined;
   altText: string;
   onUploadComplete: (url: string) => void;
+  /** `sm` fits edit dialogs; default keeps the large cropper size. */
+  size?: 'sm' | 'lg';
 }
+
+const SIZE_CLASS = {
+  sm: 'size-24',
+  lg: 'size-[175px] md:size-[200px] lg:size-[225px]',
+} as const;
+
+const SIZE_SIZES = {
+  sm: '96px',
+  lg: '(max-width: 768px) 175px, (max-width: 1024px) 200px, 225px',
+} as const;
 
 export function CustomUpload({
   currentImageUrl,
   altText,
   onUploadComplete,
+  size = 'lg',
 }: CustomUploadProps) {
   const [files, setFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
@@ -71,47 +84,49 @@ export function CustomUpload({
     currentImageUrl ||
     'https://i.pinimg.com/originals/25/ee/de/25eedef494e9b4ce02b14990c9b5db2d.jpg';
 
+  const frameClass = SIZE_CLASS[size];
+
   return (
     <>
-      <div className="flex justify-center">
+      <div className="relative flex justify-center">
         <div
           {...getRootProps()}
-          className={`relative flex h-[175px] w-[175px] cursor-pointer place-items-center justify-center overflow-hidden rounded-full object-cover transition-opacity md:h-[200px] md:w-[200px] lg:h-[225px] lg:w-[225px]`}
+          className={`border-border-strong relative flex ${frameClass} cursor-pointer place-items-center justify-center overflow-hidden rounded-full border object-cover transition-opacity`}
         >
           <Image
             src={displayImageUrl}
             alt={altText}
             fill={true}
             priority
-            sizes="(max-width: 768px) 175px, (max-width: 1024px) 200px, 225px"
-            className={`${
+            sizes={SIZE_SIZES[size]}
+            className={`object-cover ${
               isDragActive || isUploading
                 ? 'opacity-20'
                 : 'opacity-100 hover:opacity-20'
             }`}
           />
-          <div className="bg-secondary absolute flex h-[175px] w-[175px] items-center justify-center rounded-full opacity-0 transition-opacity hover:opacity-70 md:h-[200px] md:w-[200px] lg:h-[225px] lg:w-[225px]">
-            <Upload className="self-center transition-opacity" />
+          <div
+            className={`bg-secondary absolute inset-0 flex items-center justify-center rounded-full opacity-0 transition-opacity hover:opacity-70`}
+          >
+            <Upload className="text-foreground size-5 self-center transition-opacity" />
           </div>
+          <input {...getInputProps()} />
+          {isUploading ? (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <RotateLoader
+                color="var(--foreground)"
+                loading={true}
+                size={size === 'sm' ? 8 : 15}
+                aria-label="Loading Spinner"
+                data-testid="loader"
+              />
+            </div>
+          ) : null}
         </div>
-
-        <input {...getInputProps()} />
-        {isUploading ? (
-          <div className="absolute place-items-center justify-center self-center">
-            <RotateLoader
-              color={'#ffffff'}
-              loading={true}
-              size={15}
-              aria-label="Loading Spinner"
-              data-testid="loader"
-              className="self-center"
-            />
-          </div>
-        ) : null}
       </div>
       {fileSizeError ? (
-        <p className="relative text-center font-semibold text-red-600">
-          File Size Too Big
+        <p className="text-down relative text-center text-sm font-medium">
+          File size too big
         </p>
       ) : null}
     </>

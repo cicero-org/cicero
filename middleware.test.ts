@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import middleware, { config } from '@/middleware';
 
 function middlewareRuns(pathname: string): boolean {
@@ -29,6 +29,24 @@ describe('crawler middleware', () => {
 
   it('leaves /login/agent public so the page can 404 when the flag is off', async () => {
     expect(await locationOf('/login/agent')).toBeNull();
+  });
+
+  it('serves the design gallery without a login redirect outside production', async () => {
+    expect(process.env.NODE_ENV).not.toBe('production');
+    expect(await locationOf('/dev/ui')).toBeNull();
+  });
+
+  it('404s the design gallery in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    try {
+      const response = await middleware(
+        new NextRequest('http://localhost/dev/ui'),
+      );
+      expect(response.status).toBe(404);
+      expect(response.headers.get('location')).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('still redirects signed-in routes when there is no session', async () => {

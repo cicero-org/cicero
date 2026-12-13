@@ -56,6 +56,13 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === '/dev/ui') {
+    if (process.env.NODE_ENV === 'production') {
+      return new NextResponse(null, { status: 404 });
+    }
+    return NextResponse.next();
+  }
+
   const sessionCookie = getSessionCookie(req);
   if (!sessionCookie) {
     return NextResponse.redirect(new URL('/login', req.url));

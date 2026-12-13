@@ -1,29 +1,23 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { OAuthLogin } from '@/components/auth/oauth-login';
 
 export default function Login() {
   return (
-    <div className="flex w-full grow items-center justify-center self-center text-left">
-      <Card className="w-full md:w-1/2 lg:w-4/12">
-        <CardHeader>
-          <CardTitle className="text-2xl">Log In</CardTitle>
-          <CardDescription>
-            Sign in with Google to get started. New users will be prompted to
-            choose a username next.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-2">
+    <div className="flex flex-1 flex-col justify-center py-10 md:py-16">
+      <div className="page-grid w-full">
+        <section
+          aria-label="Sign in"
+          className="border-border bg-card col-span-4 rounded-xl border p-6 md:col-span-6 md:col-start-2 md:p-8 lg:col-span-6 lg:col-start-4"
+        >
+          <h1 className="font-display text-title text-foreground">Sign in</h1>
+          <p className="text-body text-muted-foreground mt-2 max-w-[36ch]">
+            Sign in with Google to get started. New users choose a username
+            next.
+          </p>
+          <div className="mt-6">
             <OAuthLogin />
           </div>
-        </CardContent>
-      </Card>
+        </section>
+      </div>
     </div>
   );
 }

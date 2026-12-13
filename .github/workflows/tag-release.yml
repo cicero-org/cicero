@@ -4,56 +4,129 @@ on:
     types: [closed]
     branches: [main]
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: tag-release
+  cancel-in-progress: false
 jobs:
   tag-release:
     name: Tag release
-    if: github.event.pull_request.merged == true && startsWith(github.event.pull_request.title, 'Release v')
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.ref == 'staging' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
-          fetch-depth: 0
-          fetch-tags: true
+          fetch-depth: 1
       - name: Tag the merge commit and publish a GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
           MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           set -euo pipefail
 
-          if [[ -z "$MERGE_SHA" ]]; then
-            echo "This pull request has no merge commit SHA."
+          version_re='^v[0-9]+(\.[0-9]+)*$'
+          PR_BODY="${PR_BODY:-}"
+          PR_TITLE="${PR_TITLE:-}"
+
+          if [[ "${MERGED:-}" != "true" ]]; then
+            echo "Pull request was closed without merging. Skipping."
+            exit 0
+          fi
+          if [[ "${BASE_REF:-}" != "main" || "${HEAD_REF:-}" != "staging" || "${HEAD_REPO:-}" != "${GITHUB_REPOSITORY:-}" ]]; then
+            echo "Not a staging to main release pull request. Skipping."
+            exit 0
+          fi
+          if [[ ! "${MERGE_SHA:-}" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "Merge commit SHA is missing."
             exit 1
           fi
+          MERGE_SHA="$(printf '%s' "$MERGE_SHA" | tr '[:upper:]' '[:lower:]')"
 
-          version="${PR_TITLE#Release }"
-          version="${version%% *}"
-          if [[ ! "$version" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
-            echo "Refusing to tag. The version in the title is not a plain vX.Y tag."
-            exit 1
+          version="$(
+            printf '%s\n' "$PR_BODY" \
+              | grep -m 1 -oE '<!--[[:space:]]*release-version:[[:space:]]*v[0-9]+(\.[0-9]+)*[[:space:]]*-->' \
+              | grep -m 1 -oE 'v[0-9]+(\.[0-9]+)*' \
+              || true
+          )"
+          if [[ -z "$version" ]]; then
+            echo "No release-version marker in the pull request body. Checking the title."
+            version="$(printf '%s\n' "$PR_TITLE" | grep -m 1 -oE 'v[0-9]+(\.[0-9]+)*' || true)"
+          fi
+          if [[ ! "$version" =~ $version_re ]]; then
+            echo "No valid release version found. Skipping."
+            exit 0
           fi
 
-          if git rev-parse -q --verify "refs/tags/${version}" >/dev/null; then
-            existing="$(git rev-parse "${version}^{commit}")"
-            if [[ "$existing" != "$MERGE_SHA" ]]; then
-              echo "Tag ${version} already points at ${existing}, not ${MERGE_SHA}."
+          echo "Release version is ${version}."
+
+          existing="$(git ls-remote --tags origin "refs/tags/${version}")"
+          if [[ -n "$existing" ]]; then
+            echo "Tag ${version} already exists. Leaving it unchanged."
+          else
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                tag -a "$version" "$MERGE_SHA" -m "Release ${version}"
+
+            if [[ "$(git rev-parse "refs/tags/${version}^{commit}")" != "$MERGE_SHA" ]]; then
+              echo "Refusing to push ${version}; it does not point at the merge commit."
               exit 1
             fi
-            echo "Tag ${version} already points at the merge commit."
-          else
-            git tag "$version" "$MERGE_SHA"
-            git push origin "refs/tags/${version}"
+            if [[ "$(git cat-file -t "$version")" != "tag" ]]; then
+              echo "Refusing to push ${version}; expected an annotated tag."
+              exit 1
+            fi
+
+            if ! git push origin "refs/tags/${version}:refs/tags/${version}"; then
+              existing="$(git ls-remote --tags origin "refs/tags/${version}")"
+              if [[ -z "$existing" ]]; then
+                echo "Failed to push tag ${version}."
+                exit 1
+              fi
+              echo "Tag ${version} already exists. Leaving it unchanged."
+            fi
           fi
 
-          if gh release view "$version" >/dev/null 2>&1; then
-            echo "GitHub Release ${version} already exists."
+          peeled="$(git ls-remote origin "refs/tags/${version}^{}")"
+          if [[ -n "$peeled" ]]; then
+            remote_commit="${peeled%%[[:space:]]*}"
           else
-            gh release create "$version" \
-              --target "$MERGE_SHA" \
-              --title "Release ${version}" \
-              --generate-notes
+            raw="$(git ls-remote origin "refs/tags/${version}")"
+            remote_commit="${raw%%[[:space:]]*}"
           fi
+          remote_commit="$(printf '%s' "$remote_commit" | tr '[:upper:]' '[:lower:]')"
+          if [[ -z "$remote_commit" ]]; then
+            echo "Tag ${version} is not on the remote."
+            exit 1
+          fi
+          if [[ "$remote_commit" != "$MERGE_SHA" ]]; then
+            echo "Tag ${version} points at ${remote_commit}, not the merge commit. Not publishing a release."
+            exit 0
+          fi
+
+          if gh release view "$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "GitHub Release ${version} already exists. Leaving it unchanged."
+            exit 0
+          fi
+
+          gh release create "$version" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --draft=false \
+            --prerelease=false \
+            --target "$MERGE_SHA" \
+            --title "Release ${version}" \
+            --generate-notes

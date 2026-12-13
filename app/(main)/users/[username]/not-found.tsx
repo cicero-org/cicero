@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/button';
 export default function NotFound() {
   return (
     <div className="w-full items-center">
-      <h2 className="text-6xl font-semibold">
+      <h2 className="font-display text-6xl">
         User Not Found <Frown className="inline" size={64} />
       </h2>
 
-      <Link href="/dashboard">
-        <Button>Go Home</Button>
-      </Link>
+      <Button asChild>
+        <Link href="/dashboard">Go Home</Link>
+      </Button>
     </div>
   );
 }

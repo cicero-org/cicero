@@ -1,15 +1,44 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @source '../node_modules/@uploadthing/react/dist/**';
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  --font-login: var(--font-roboto);
-}
-
 @theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', Menlo,
+    monospace;
+  --font-display: var(--font-eb-garamond), Georgia, 'Times New Roman', serif;
+  --font-login: var(--font-roboto), var(--font-geist-sans), sans-serif;
+
+  /* Type scale from docs/design/courtside-concept.html. Size / line-height. */
+  --text-display: 52px;
+  --text-display--line-height: 54px;
+  --text-display--letter-spacing: -0.01em;
+  --text-display--font-weight: 500;
+
+  --text-title: 30px;
+  --text-title--line-height: 34px;
+  --text-title--font-weight: 500;
+
+  --text-heading: 20px;
+  --text-heading--line-height: 26px;
+  --text-heading--font-weight: 500;
+
+  --text-eyebrow: 11px;
+  --text-eyebrow--line-height: 16px;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 500;
+
+  --text-body: 14px;
+  --text-body--line-height: 22px;
+
+  --text-num: 16px;
+  --text-num--line-height: 24px;
+
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-background: var(--background);
@@ -17,6 +46,8 @@
 
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-text: var(--brand-text);
 
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -26,7 +57,6 @@
 
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-  --color-muted-text: var(--muted-text);
 
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
@@ -37,36 +67,35 @@
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
 
+  --color-up: var(--up);
+  --color-up-soft: var(--up-soft);
+  --color-down: var(--down);
+  --color-down-soft: var(--down-soft);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
+  --color-highlight-bg: var(--highlight-bg);
+  --color-highlight-text: var(--highlight-text);
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+
   --animate-accordion-down: accordion-down 0.2s ease-out;
   --animate-accordion-up: accordion-up 0.2s ease-out;
-
-  --text-xxs: 0.5rem;
-
-  --color-sidebar-ring: var(--sidebar-ring);
-
-  --color-sidebar-border: var(--sidebar-border);
-
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-
-  --color-sidebar-accent: var(--sidebar-accent);
-
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-
-  --color-sidebar-primary: var(--sidebar-primary);
-
-  --color-sidebar-foreground: var(--sidebar-foreground);
-
-  --color-sidebar: var(--sidebar);
 
   @keyframes accordion-down {
     from {
@@ -86,6 +115,58 @@
   }
 }
 
+/* Signed-in pages. Padding is inside the max width, so a 1440px frame has 32px margins.
+   Inline padding never drops below the device safe-area insets (notch / home indicator sides). */
+@utility page {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  --page-inline-start: max(16px, env(safe-area-inset-left, 0px));
+  --page-inline-end: max(16px, env(safe-area-inset-right, 0px));
+  padding-inline: var(--page-inline-start) var(--page-inline-end);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  @media (width >= 48rem) {
+    --page-inline-start: max(24px, env(safe-area-inset-left, 0px));
+    --page-inline-end: max(24px, env(safe-area-inset-right, 0px));
+  }
+  @media (width >= 64rem) {
+    --page-inline-start: max(32px, env(safe-area-inset-left, 0px));
+    --page-inline-end: max(32px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* 4 columns below md, 8 from md, 12 from lg. Gutters 16 / 20 / 24. */
+@utility page-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 16px;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+@utility eyebrow {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
 @utility container {
   margin-inline: auto;
   padding-inline: 2rem;
@@ -98,171 +179,161 @@
 }
 
 /*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
+  Light is the default. Values are the Paper & Ink OKLCH tokens.
+  Ratios are the concept sheet's measured contrast against background,
+  except where the note says otherwise.
 */
 :root {
-  /* background-image: url("../blurry-background.svg");*/
+  --background: oklch(0.985 0.003 245);
+  --foreground: oklch(0.2 0.01 250); /* 17.4:1 */
 
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(120 38% 5%);
+  --card: oklch(0.995 0.002 245);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.995 0.002 245);
+  --popover-foreground: var(--foreground);
 
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(222.2 84% 4.9%);
+  --muted: oklch(0.955 0.005 245);
+  --muted-foreground: oklch(0.48 0.012 250); /* 6.3:1 on background, 5.7:1 on muted */
 
-  --popover: hsl(0, 7%, 91%);
-  --popover-foreground: hsl(222.2 84% 4.9%);
+  --border: oklch(0.88 0.008 245);
+  --border-strong: oklch(0.62 0.012 248);
+  --input: var(--border-strong);
+  --ring: oklch(0.55 0.1 242);
 
-  /* --primary: 152 76% 43%; */
-  --primary: hsl(152 76% 57%);
-  --primary-foreground: hsl(120 38% 5%);
+  --primary: oklch(0.54 0.125 245);
+  --primary-foreground: oklch(0.99 0 0);
+  --brand: oklch(0.54 0.125 245);
+  --brand-text: oklch(0.49 0.095 245);
 
-  --secondary: hsl(202 10% 84%);
-  /* --secondary: 168, 46%, 73%; */
-  --secondary-foreground: hsl(222.2 47.4% 11.2%);
+  --secondary: oklch(0.94 0.007 245);
+  --secondary-foreground: var(--foreground);
+  --accent: oklch(0.94 0.018 242);
+  --accent-foreground: var(--foreground);
 
-  --muted: hsl(120 2% 85%);
-  --muted-foreground: hsl(215.4 0% 50%);
-  --muted-text: hsl(120 2% 55%);
+  --up: oklch(0.52 0.12 155); /* 5.0:1 */
+  --up-soft: oklch(0.95 0.04 155);
+  --down: oklch(0.54 0.2 25); /* 5.4:1 */
+  --down-soft: oklch(0.95 0.03 25);
+  --destructive: var(--down);
+  /* Ink on the down red is under 4.5:1, so the button label is near-white. */
+  --destructive-foreground: oklch(0.99 0 0);
 
-  /* --accent: 45 93% 58%; */
-  --accent: hsl(152, 76%, 50%);
-  --accent-foreground: hsl(222.2 47.4% 11.2%);
+  --chart-1: oklch(0.55 0.105 242);
+  --chart-2: oklch(0.58 0.15 48);
+  --chart-3: oklch(0.52 0.12 155);
+  --chart-4: oklch(0.55 0.15 320);
+  --chart-5: oklch(0.45 0.02 248);
 
-  --destructive: hsl(0, 71%, 56%);
-  /* --destructive: 5 88% 57%; */
-  --destructive-foreground: hsl(210 40% 98%);
-
-  --border: hsl(0 0% 75%);
-  --input: hsl(0 0% 85%);
-  --ring: hsl(222.2 84% 4.9%);
+  --highlight-bg: oklch(0.89 0.055 242);
+  --highlight-text: oklch(0.2 0.01 250);
 
   --radius: 0.5rem;
 
-  --chart-1: hsl(173 58% 39%);
-  --chart-2: hsl(12 76% 61%);
-  --chart-3: hsl(197 37% 24%);
-  --chart-4: hsl(43 74% 66%);
-  --chart-5: hsl(27 87% 67%);
-
-  --highlight-bg: hsl(152, 63%, 68%);
-  --highlight-text: hsl(222.2 47.4% 11.2%);
-  --sidebar: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(240 5.9% 10%);
-  --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(240 4.8% 95.9%);
-  --sidebar-accent-foreground: hsl(240 5.9% 10%);
-  --sidebar-border: hsl(220 13% 91%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
-  --font-login: var(--font-login);
+  --sidebar: var(--muted);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 .dark {
-  --background: hsl(0 0% 4%);
-  /* --background: 140 10% 0%; */
-  --foreground: hsl(265 40% 98%);
+  --background: oklch(0.15 0.008 250);
+  --foreground: oklch(0.96 0.004 245); /* 17.5:1 */
 
-  --card: hsl(0 0% 5%);
-  /* --card: 120 2% 9%; */
-  --card-foreground: hsl(210 40% 98%);
+  --card: oklch(0.19 0.009 250);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.19 0.009 250);
+  --popover-foreground: var(--foreground);
 
-  --popover: hsl(0 0% 10%);
-  --popover-foreground: hsl(210 40% 98%);
+  --muted: oklch(0.24 0.01 250);
+  --muted-foreground: oklch(0.72 0.01 248); /* 7.9:1 on background, 6.6:1 on muted */
 
-  --primary: hsl(152 76% 43%);
+  --border: oklch(0.3 0.01 250);
+  --border-strong: oklch(0.5 0.012 248);
+  --input: var(--border-strong);
+  --ring: oklch(0.74 0.095 242);
 
-  --primary-foreground: hsl(222.2 47.4% 11.2%);
+  --primary: oklch(0.74 0.095 242);
+  --primary-foreground: oklch(0.18 0.01 250);
+  --brand: oklch(0.74 0.095 242);
+  --brand-text: oklch(0.78 0.085 240);
 
-  /* --secondary: 217.2 32.6% 17.5%; */
-  --secondary: hsl(0 0% 14.9%);
-  --secondary-foreground: hsl(210 40% 98%);
-  --muted: hsl(0 0% 20%);
-  --muted-foreground: hsl(0 0% 75%);
+  --secondary: oklch(0.26 0.01 250);
+  --secondary-foreground: var(--foreground);
+  --accent: oklch(0.26 0.02 242);
+  --accent-foreground: var(--foreground);
 
-  /* --accent: 45 93% 58%; */
-  --accent: hsl(152, 76%, 50%);
-  --accent-foreground: hsl(222.2 47.4% 98.2%);
+  --up: oklch(0.8 0.17 155); /* 11.3:1 */
+  --up-soft: oklch(0.26 0.05 155);
+  --down: oklch(0.72 0.16 22); /* 7.4:1 */
+  --down-soft: oklch(0.26 0.05 22);
+  --destructive: var(--down);
+  --destructive-foreground: oklch(0.15 0.008 250);
 
-  --destructive: hsl(0, 60%, 45%);
-  --destructive-foreground: hsl(210 40% 98%);
+  --chart-1: oklch(0.74 0.095 242);
+  --chart-2: oklch(0.75 0.15 52);
+  --chart-3: oklch(0.8 0.15 155);
+  --chart-4: oklch(0.76 0.13 320);
+  --chart-5: oklch(0.7 0.02 248);
 
-  --border: hsl(0 0% 15%);
-  --input: hsl(0 0% 15%);
-  --ring: hsl(212.7 26.8% 83.9%);
+  --highlight-bg: oklch(0.42 0.075 242);
+  --highlight-text: oklch(0.98 0.004 245);
 
-  --chart-1: hsl(220 70% 50%);
-  --chart-2: hsl(160 60% 45%);
-  --chart-3: hsl(30 80% 55%);
-  --chart-4: hsl(280 65% 60%);
-  --chart-5: hsl(340 75% 55%);
-
-  --highlight-bg: hsl(152, 63%, 68%);
-  --highlight-text: hsl(222.2 47.4% 11.2%);
-  --sidebar: hsl(240 5.9% 10%);
-  --sidebar-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-primary: hsl(224.3 76.3% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(240 3.7% 15.9%);
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-border: hsl(240 3.7% 15.9%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
-  --font-login: var(--font-roboto);
+  --sidebar: var(--muted);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
-@layer utilities {
-  ::selection {
-    @apply bg-[var(--highlight-bg)] text-[var(--highlight-text)];
-  }
-}
 @layer base {
-  * {
-    @apply border-border;
+  html {
+    overflow-y: scroll;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
-  }
-
-  .dynamic-font-size {
-    font-size: clamp(1.5rem, 1em, 3rem); /* Default clamp values */
-  }
-
-  /* Media query for even larger screens */
-  @media (min-width: 768px) {
-    .dynamic-font-size {
-      font-size: clamp(
-        1.3rem,
-        1em,
-        1.5rem
-      ); /* Further adjusted clamp values for very large screens */
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .dynamic-font-size {
-      font-size: clamp(
-        1.2rem,
-        1em,
-        1.3rem
-      ); /* Further adjusted clamp values for very large screens */
-    }
-  }
-}
-/*
-  ---break---
-*/
-@layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+  }
+  ::selection {
+    background: var(--highlight-bg);
+    color: var(--highlight-text);
+  }
+  ::file-selector-button {
+    border-color: var(--border-strong);
+  }
+
+  /* One clamp so the size actually scales. Floor is 20px so the display face stays legal. */
+  .dynamic-font-size {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(1.25rem, calc(1.6364rem - 0.6818vw), 1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
