@@ -10,7 +10,7 @@ export function utcDayNumber(date = new Date()): number {
   return Math.floor((day - start) / 86_400_000);
 }
 
-/** Pick today's featured player from the top-PR pool (stable for the UTC day). */
+/** Pick today's featured player from the pool (stable for the UTC day). */
 export function pickDailyFeatured<T>(
   players: readonly T[],
   date = new Date(),

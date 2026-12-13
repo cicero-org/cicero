@@ -9,7 +9,11 @@ import { prChange7d } from '@/lib/player-page-math';
 
 export default async function Home() {
   const { players } = await fetchExploreData();
-  const pool = players.filter((p) => p.pr > 0).slice(0, LANDING_FEATURED_POOL);
+  // Rank by points, not Pulse Rating — the score is not the popularity signal.
+  const pool = [...players]
+    .filter((p) => (p.ppg ?? 0) > 0)
+    .sort((a, b) => (b.ppg ?? 0) - (a.ppg ?? 0))
+    .slice(0, LANDING_FEATURED_POOL);
   const featured = pickDailyFeatured(pool);
   const detail = featured ? await fetchPlayerDataByID(featured.id) : null;
   const series = detail?.pr_price_series ?? [];
