@@ -59,45 +59,48 @@ export function StepOne({
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="username"
-          render={({ field }) => (
-            <FormItem>
-              <div className="flex w-full items-center gap-2">
-                <FormLabel htmlFor="username">Username</FormLabel>
-                <AvailabilityBadge availability={isUsernameAvailable} />
-              </div>
-              <FormControl>
-                <Input
-                  id="username"
-                  placeholder="justakidfromakron"
-                  {...field}
-                  onChange={(e) => {
-                    field.onChange(e);
-                    onUsernameChange(e.target.value);
-                  }}
-                />
-              </FormControl>
-              {/* Reserved line so error text does not shove the Next row. */}
-              <div className="min-h-5">
-                <FormMessage />
-              </div>
-            </FormItem>
-          )}
-        />
+        <div>
+          <FormField
+            control={form.control}
+            name="username"
+            render={({ field }) => (
+              <FormItem className="gap-2">
+                <div className="flex w-full items-center gap-2">
+                  <FormLabel htmlFor="username">Username</FormLabel>
+                  <AvailabilityBadge availability={isUsernameAvailable} />
+                </div>
+                <FormControl>
+                  <Input
+                    id="username"
+                    placeholder="justakidfromakron"
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      onUsernameChange(e.target.value);
+                    }}
+                  />
+                </FormControl>
+                {/* Reserved line so error text does not shove the Next row. */}
+                <div className="min-h-5">
+                  <FormMessage />
+                </div>
+              </FormItem>
+            )}
+          />
 
-        <div className="border-border flex justify-end border-t pt-4">
-          <Button
-            type="button"
-            onClick={onNext}
-            className="w-full sm:w-auto sm:min-w-32"
-            disabled={
-              isUsernameAvailable !== 'true' || !!form.formState.errors.username
-            }
-          >
-            Next
-          </Button>
+          <div className="border-border flex justify-end border-t pt-4">
+            <Button
+              type="button"
+              onClick={onNext}
+              className="w-full sm:w-auto sm:min-w-32"
+              disabled={
+                isUsernameAvailable !== 'true' ||
+                !!form.formState.errors.username
+              }
+            >
+              Next
+            </Button>
+          </div>
         </div>
       </div>
     </div>
