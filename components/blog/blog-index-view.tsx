@@ -1,8 +1,4 @@
-import {
-  BLOG_POSTS,
-  formatBlogDate,
-  type BlogPost,
-} from '@/lib/blog-posts';
+import { BLOG_POSTS, type BlogPost } from '@/lib/blog-posts';
 
 export function BlogIndexView() {
   const featured =
@@ -33,20 +29,12 @@ export function BlogIndexView() {
                 aria-label="Featured post image placeholder"
               />
               <div className="flex flex-col justify-center gap-3 p-5 md:p-6 lg:p-8">
-                <time
-                  dateTime={featured.date}
-                  className="num text-muted-foreground text-sm"
-                >
-                  {formatBlogDate(featured.date)}
-                </time>
+                <span className="eyebrow text-muted-foreground">Coming soon</span>
                 <h2 className="font-display text-title text-foreground">
                   {featured.title}
                 </h2>
                 <p className="text-body text-muted-foreground max-w-[48ch]">
                   {featured.excerpt}
-                </p>
-                <p className="text-body text-muted-foreground text-sm">
-                  Full post coming soon.
                 </p>
               </div>
             </div>
@@ -77,12 +65,7 @@ export function BlogIndexView() {
 function PostListItem({ post }: { post: BlogPost }) {
   return (
     <li className="border-border border-t py-5 first:border-t-0 first:pt-0">
-      <time
-        dateTime={post.date}
-        className="num text-muted-foreground text-sm"
-      >
-        {formatBlogDate(post.date)}
-      </time>
+      <span className="eyebrow text-muted-foreground">Coming soon</span>
       <h3 className="font-display text-heading text-foreground mt-1">
         {post.title}
       </h3>
