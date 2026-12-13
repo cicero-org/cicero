@@ -138,14 +138,35 @@ function ChartTooltipContent({
     return null;
   }
 
-  const data = payload[0]?.payload;
+  const data = payload[0]?.payload as
+    | {
+        score?: number;
+        prScore?: number;
+        label?: string;
+        points?: number;
+        assists?: number;
+        rebounds?: number;
+        opp?: string | null;
+        gameResult?: string | null;
+        game_result?: string | null;
+        min?: string;
+        isDNP?: boolean;
+      }
+    | undefined;
   const prValue = data?.score ?? data?.prScore;
   const dateLabel =
     typeof label === 'string' || typeof label === 'number'
       ? String(label)
       : data?.label;
+  const gameResult = data?.gameResult ?? data?.game_result ?? null;
   const hasBoxScore =
-    data?.points != null || data?.assists != null || data?.rebounds != null;
+    !data?.isDNP &&
+    (data?.points != null || data?.assists != null || data?.rebounds != null);
+  const hasGameContext =
+    data?.isDNP ||
+    hasBoxScore ||
+    data?.opp != null ||
+    (data?.min != null && !data?.isDNP);
 
   return (
     <div
@@ -183,18 +204,19 @@ function ChartTooltipContent({
           {data.opp != null ? (
             <div className="text-muted-foreground">
               vs {data.opp}
-              {data.game_result != null ? (
+              {gameResult != null ? (
                 <span className="text-foreground font-medium">
                   {' '}
-                  ({data.game_result})
+                  ({gameResult})
                 </span>
               ) : null}
             </div>
           ) : null}
           {data.min != null && !data.isDNP ? (
-            <div className="text-muted-foreground">
-              {data.min} min
-            </div>
+            <div className="num text-muted-foreground">{data.min} min</div>
+          ) : null}
+          {!hasGameContext ? (
+            <div className="text-muted-foreground">No box score for this quote</div>
           ) : null}
         </div>
       ) : null}

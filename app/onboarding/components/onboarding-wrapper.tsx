@@ -1,59 +1,53 @@
 'use client';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-// import { StepOne } from '@/app/onboarding/components/step-one';
-// import { StepTwo } from '@/app/onboarding/components/step-two';
-// import { StepThree } from '@/app/onboarding/components/step-three';
 
 export default function OnboardingFormWrapper(props: any) {
   const [step, setStep] = useState(1);
 
   return (
-    <div className="bg-card w-full rounded-lg border p-6 shadow-lg sm:p-8">
-      {/* Progress bar */}
-      <div className="bg-muted mb-6 h-2 w-full rounded">
+    <div className="w-full">
+      <div className="bg-muted mb-6 h-1 w-full overflow-hidden rounded-full">
         <div
-          className="bg-primary h-2 rounded transition-all duration-300"
+          className="bg-primary h-1 rounded-full transition-all duration-300"
           style={{ width: `${(step / 3) * 100}%` }}
         />
       </div>
 
-      {/* Step content with animation */}
       <AnimatePresence mode="wait">
         <motion.div
           key={step}
-          initial={{ opacity: 0, x: 50 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -50 }}
-          transition={{ duration: 0.3, ease: 'easeInOut' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25, ease: 'easeOut' }}
         >
-          {/* {step === 1 && <StepOne {...props} />}
-          {step === 2 && <StepTwo {...props} />}
-          {step === 3 && <StepThree {...props} />} */}
+          {/* Step slots reserved for optional wrapper usage */}
         </motion.div>
       </AnimatePresence>
 
-      {/* Navigation */}
-      <div className="mt-6 flex justify-between">
+      <div className="border-border mt-6 flex justify-between gap-2 border-t pt-5">
         {step > 1 && (
           <button
+            type="button"
             onClick={() => setStep(step - 1)}
-            className="bg-muted hover:bg-muted/80 rounded px-4 py-2"
+            className="border-border bg-background text-foreground hover:bg-muted rounded-md border px-4 py-2 text-sm"
           >
             Back
           </button>
         )}
         {step < 3 ? (
           <button
+            type="button"
             onClick={() => setStep(step + 1)}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 ml-auto rounded px-4 py-2"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 ml-auto rounded-md px-4 py-2 text-sm"
           >
             Next
           </button>
         ) : (
           <button
             type="submit"
-            className="bg-primary text-primary-foreground hover:bg-primary/90 ml-auto rounded px-4 py-2"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 ml-auto rounded-md px-4 py-2 text-sm"
           >
             Complete Profile
           </button>

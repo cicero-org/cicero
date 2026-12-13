@@ -3,7 +3,6 @@ import {
   OnboardingFormValues,
 } from '@/app/onboarding/components/onboarding-form';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import {
   FormField,
   FormItem,
@@ -25,9 +24,15 @@ const socialPlatforms = ['X (Twitter)', 'Threads', 'BlueSky'] as const;
 
 export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
   return (
-    <Card className="gap-2 p-6">
-      <h2 className="font-display mb-4 text-xl md:text-2xl">Personal Details</h2>
-      <div className="space-y-5">
+    <div className="flex flex-col gap-4">
+      <div>
+        <p className="eyebrow text-muted-foreground">Step 2 of 3</p>
+        <h2 className="font-display text-heading text-foreground mt-1 italic">
+          Personal details
+        </h2>
+      </div>
+
+      <div className="space-y-4">
         <FormField
           control={form.control}
           name="age"
@@ -56,7 +61,7 @@ export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
           name="social_platform"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Social Platform (Optional)</FormLabel>
+              <FormLabel>Social platform (optional)</FormLabel>
               <FormControl>
                 <div className="flex flex-wrap gap-2">
                   {socialPlatforms.map((platform) => (
@@ -86,8 +91,8 @@ export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
           control={form.control}
           name="social_handle"
           render={({ field }) => (
-            <FormItem className="mb-3">
-              <FormLabel>Social Handle</FormLabel>
+            <FormItem>
+              <FormLabel>Social handle</FormLabel>
               <FormControl>
                 <Input
                   placeholder={
@@ -104,24 +109,21 @@ export function StepTwo({ form, onNext, onBack }: StepTwoProps) {
             </FormItem>
           )}
         />
-        <div className="flex justify-between gap-2">
+
+        <div className="border-border flex gap-2 border-t pt-4">
           <Button
             type="button"
             variant="outline"
-            className="w-1/2 p-6 text-base"
+            className="flex-1"
             onClick={onBack}
           >
             Back
           </Button>
-          <Button
-            type="button"
-            onClick={onNext}
-            className="w-1/2 p-6 text-base"
-          >
+          <Button type="button" onClick={onNext} className="flex-1">
             Next
           </Button>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

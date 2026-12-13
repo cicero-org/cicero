@@ -14,8 +14,10 @@ jobs:
     if: >-
       github.event.pull_request.merged == true &&
       github.event.pull_request.base.ref == 'main' &&
-      github.event.pull_request.head.ref == 'staging' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.event.pull_request.head.ref == 'staging' ||
+       startsWith(github.event.pull_request.head.ref, 'crt-') &&
+       contains(github.event.pull_request.title, 'Release'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -46,8 +48,12 @@ jobs:
             echo "Pull request was closed without merging. Skipping."
             exit 0
           fi
-          if [[ "${BASE_REF:-}" != "main" || "${HEAD_REF:-}" != "staging" || "${HEAD_REPO:-}" != "${GITHUB_REPOSITORY:-}" ]]; then
-            echo "Not a staging to main release pull request. Skipping."
+          if [[ "${BASE_REF:-}" != "main" || "${HEAD_REPO:-}" != "${GITHUB_REPOSITORY:-}" ]]; then
+            echo "Not a release pull request into main. Skipping."
+            exit 0
+          fi
+          if [[ "${HEAD_REF:-}" != "staging" && ! ( "${HEAD_REF:-}" == crt-* && "${PR_TITLE:-}" == *"Release"* ) ]]; then
+            echo "Not a staging or crt-* Release pull request. Skipping."
             exit 0
           fi
           if [[ ! "${MERGE_SHA:-}" =~ ^[0-9a-fA-F]{40}$ ]]; then

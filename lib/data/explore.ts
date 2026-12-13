@@ -12,6 +12,12 @@ import {
   normalizePositionGroup,
   type ExplorePlayer,
 } from '@/lib/explore-math';
+import {
+  SCORE_QUOTE_LIMIT,
+  SCORES_PER_PLAYER,
+  changeOverWindow,
+  groupScoresByPlayer,
+} from '@/lib/quote-window';
 
 export type ExploreData = {
   players: ExplorePlayer[];
@@ -47,7 +53,7 @@ async function loadExploreData(): Promise<ExploreData> {
       })
       .from(ciceroScores)
       .orderBy(desc(ciceroScores.calculated_at))
-      .limit(1200),
+      .limit(SCORE_QUOTE_LIMIT),
   ]);
 
   const avgByPlayer = new Map<
@@ -64,25 +70,19 @@ async function loadExploreData(): Promise<ExploreData> {
     }
   }
 
-  // Keep up to 6 most recent scores per player (newest first).
-  const scoresByPlayer = new Map<number, number[]>();
-  for (const row of recentScores) {
-    const val = Number(row.score);
-    if (!Number.isFinite(val)) continue;
-    const list = scoresByPlayer.get(row.playerId) ?? [];
-    if (list.length < 6) {
-      list.push(val);
-      scoresByPlayer.set(row.playerId, list);
-    }
-  }
+  const scoresByPlayer = groupScoresByPlayer(
+    recentScores.map((row) => ({
+      playerId: row.playerId,
+      score: Number(row.score),
+      calculatedAt: row.calculatedAt,
+    })),
+    SCORES_PER_PLAYER,
+  );
 
   const explorePlayers: ExplorePlayer[] = activePlayers
     .map((p) => {
-      const scoresDesc = scoresByPlayer.get(p.id) ?? [];
-      const latest = scoresDesc[0] ?? 0;
-      const earliest = scoresDesc[scoresDesc.length - 1] ?? latest;
-      const change7d =
-        earliest > 0 ? ((latest - earliest) / earliest) * 100 : 0;
+      const quotes = scoresByPlayer.get(p.id) ?? [];
+      const { latest, changePct } = changeOverWindow(quotes);
       const avg = avgByPlayer.get(p.id);
 
       return {
@@ -93,11 +93,11 @@ async function loadExploreData(): Promise<ExploreData> {
         position: p.position || '—',
         positionGroup: normalizePositionGroup(p.position),
         pr: latest,
-        change7d,
+        change7d: changePct,
         ppg: avg?.ppg ?? null,
         rpg: avg?.rpg ?? null,
         apg: avg?.apg ?? null,
-        sparkline: [...scoresDesc].reverse(),
+        sparkline: [...quotes].reverse().map((q) => q.score),
       };
     })
     .sort((a, b) => b.pr - a.pr || (b.ppg ?? 0) - (a.ppg ?? 0));

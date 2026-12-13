@@ -1,6 +1,6 @@
 'use client';
 
-import { searchAction } from '@/app/(main)/explore/actions';
+import { searchAction } from '@/app/(public)/(with-nav)/explore/actions';
 import { SearchResponse } from '@/lib/search';
 import { useState, useTransition } from 'react';
 import { useDebouncedCallback } from 'use-debounce';

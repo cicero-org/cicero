@@ -46,6 +46,7 @@ export default async function Page({
       followerCount={followerCount}
       followingCount={followingCount}
       followsYou={followsYou}
+      signedIn={Boolean(loggedInUser)}
     />
   );
 }

@@ -1,6 +1,7 @@
 import { neon } from '@neondatabase/serverless';
 import { getSessionCookie } from 'better-auth/cookies';
 import { NextResponse, NextRequest } from 'next/server';
+import { loginHref } from '@/lib/auth-redirect';
 
 const PUBLIC_PATHS = new Set([
   '/',
@@ -12,7 +13,29 @@ const PUBLIC_PATHS = new Set([
   '/error',
   '/robots.txt',
   '/sitemap.xml',
+  '/explore',
+  '/player-not-found',
 ]);
+
+function isPublicPath(pathname: string): boolean {
+  if (PUBLIC_PATHS.has(pathname)) return true;
+  if (pathname.startsWith('/blog/')) return true;
+  if (pathname.startsWith('/explore/')) return true;
+  if (pathname.startsWith('/players/')) return true;
+  if (pathname.startsWith('/users/')) return true;
+  return false;
+}
+
+/** Private surfaces and mutating APIs — redirect to login when signed out. */
+function isAuthedAppPath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/dashboard') ||
+    pathname.startsWith('/onboarding') ||
+    pathname.startsWith('/settings') ||
+    pathname.startsWith('/notifications') ||
+    pathname.startsWith('/api/')
+  );
+}
 
 const PUBLIC_API_PREFIXES = [
   '/api/auth/',
@@ -52,7 +75,17 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  if (PUBLIC_PATHS.has(pathname)) {
+  const playerId = playerIdFromPath(pathname);
+  if (playerId === null) return missingPlayerResponse(req);
+  if (typeof playerId === 'number') {
+    try {
+      if (!(await playerRowExists(playerId))) return missingPlayerResponse(req);
+    } catch {
+      console.error('Player lookup failed');
+    }
+  }
+
+  if (isPublicPath(pathname)) {
     return NextResponse.next();
   }
 
@@ -65,18 +98,11 @@ export default async function middleware(req: NextRequest) {
 
   const sessionCookie = getSessionCookie(req);
   if (!sessionCookie) {
-    return NextResponse.redirect(new URL('/login', req.url));
-  }
-
-  const playerId = playerIdFromPath(pathname);
-  if (playerId === null) return missingPlayerResponse(req);
-  if (typeof playerId === 'number') {
-    try {
-      if (!(await playerRowExists(playerId))) return missingPlayerResponse(req);
-    } catch {
-      console.error('Player lookup failed');
-      return NextResponse.next();
+    if (isAuthedAppPath(pathname)) {
+      const next = `${pathname}${req.nextUrl.search}`;
+      return NextResponse.redirect(new URL(loginHref(next), req.url));
     }
+    return NextResponse.next();
   }
 
   return NextResponse.next();
