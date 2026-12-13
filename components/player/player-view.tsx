@@ -78,14 +78,14 @@ export function PlayerView({ player }: { player: Player }) {
       <section aria-label="Player header" className="page-grid">
         <div className="border-border col-span-4 flex flex-col gap-4 border-b pb-5 md:col-span-8 md:flex-row md:items-center md:justify-between lg:col-span-12">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="border-border-strong relative size-16 shrink-0 overflow-hidden rounded-full border md:size-20">
+            <div className="border-border-strong relative size-20 shrink-0 overflow-hidden rounded-full border md:size-24">
               {player.picture ? (
                 <Image
                   src={player.picture}
                   alt=""
                   fill
                   className="object-cover object-top"
-                  sizes="80px"
+                  sizes="96px"
                   priority
                 />
               ) : (
@@ -96,8 +96,13 @@ export function PlayerView({ player }: { player: Player }) {
               )}
             </div>
             <div className="min-w-0">
-              <h1 className="font-display text-title text-foreground truncate lg:text-display lg:leading-[1.05]">
-                {name}
+              <h1 className="font-display text-title text-foreground lg:text-display lg:leading-[1.05]">
+                <span className="md:hidden">
+                  {player.first_name}
+                  <br />
+                  {player.last_name}
+                </span>
+                <span className="hidden md:inline">{name}</span>
               </h1>
               <p className="text-body text-muted-foreground mt-1">
                 {[teamLine || player.team_abbreviation, player.position]
