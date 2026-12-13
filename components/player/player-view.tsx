@@ -36,6 +36,11 @@ const chartConfig = {
   score: { label: 'PR', color: 'var(--chart-1)' },
 } satisfies ChartConfig;
 
+const chartXAxisTick = {
+  ...chartAxisTick,
+  fontSize: 10,
+};
+
 const DESKTOP_STATS = [
   { key: 'ppg', label: 'Points', fromAvg: true },
   { key: 'apg', label: 'Assists', fromAvg: true },
@@ -176,7 +181,7 @@ export function PlayerView({ player }: { player: Player }) {
                     />
                     <XAxis
                       dataKey="label"
-                      tick={chartAxisTick}
+                      tick={chartXAxisTick}
                       tickMargin={8}
                       tickLine={false}
                       axisLine={false}
