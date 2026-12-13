@@ -1,10 +1,6 @@
-import Link from 'next/link';
-
 const FOOTER_LINKS = [
-  { href: '/learn', label: 'Learn' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/about-us', label: 'About' },
-  { href: '/login', label: 'Sign in' },
+  { href: 'https://x.com/cipotenoel', label: 'Contact' },
+  { href: 'https://github.com/cicero-org/cicero', label: 'GitHub' },
 ] as const;
 
 export function SiteFooter() {
@@ -14,13 +10,15 @@ export function SiteFooter() {
         <div className="col-span-4 flex flex-col gap-4 md:col-span-8 md:flex-row md:items-center md:justify-between lg:col-span-12">
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
             {FOOTER_LINKS.map((link) => (
-              <Link
+              <a
                 key={link.href}
                 href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-body text-muted-foreground hover:text-foreground rounded-sm transition-[color] duration-100 ease"
               >
                 {link.label}
-              </Link>
+              </a>
             ))}
           </nav>
           <p className="text-body text-muted-foreground max-w-[48ch]">
