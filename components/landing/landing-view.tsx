@@ -98,12 +98,11 @@ export function LandingView() {
         </div>
       </section>
 
-      {/* Learn teaser (6/4/4) + Final CTA (6/4/4) */}
       <section
-        aria-label="Next steps"
-        className="page-grid gap-y-8 border-border border-t pt-8 md:gap-y-10"
+        aria-label="Learn"
+        className="page-grid border-border border-t pt-8"
       >
-        <div className="col-span-4 md:col-span-4 lg:col-span-6">
+        <div className="col-span-4 md:col-span-8 lg:col-span-12">
           <span className="eyebrow text-muted-foreground">Learn</span>
           <h2 className="font-display text-title text-foreground mt-2 max-w-[28ch]">
             How Pulse Rating and the market work
@@ -113,18 +112,6 @@ export function LandingView() {
           </p>
           <Button asChild variant="link" className="mt-3 px-0">
             <Link href="/learn">Read Learn</Link>
-          </Button>
-        </div>
-
-        <div className="border-border bg-card col-span-4 rounded-xl border p-6 md:col-span-4 lg:col-span-6">
-          <h2 className="font-display text-title text-foreground">
-            Ready to prove it?
-          </h2>
-          <p className="text-body text-muted-foreground mt-2 max-w-[36ch]">
-            Sign in with Google and start building your portfolio.
-          </p>
-          <Button asChild size="lg" className="mt-5">
-            <Link href="/login">Sign in with Google</Link>
           </Button>
         </div>
       </section>
