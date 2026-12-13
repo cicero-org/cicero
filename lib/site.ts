@@ -12,6 +12,7 @@ export const DISALLOWED_PATHS = [
   '/dashboard',
   '/explore',
   '/notifications',
+  '/settings',
   '/players',
   '/users',
   '/onboarding',

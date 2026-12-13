@@ -80,6 +80,7 @@ describe('crawler files', () => {
         '/dashboard',
         '/explore',
         '/notifications',
+        '/settings',
         '/players',
         '/users',
         '/onboarding',
