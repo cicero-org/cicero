@@ -48,6 +48,7 @@ export function StepOne({
                   currentImageUrl={field.value}
                   altText={field.value ?? ''}
                   onUploadComplete={(url) => field.onChange(url)}
+                  size="sm"
                 />
               </FormControl>
               <FormLabel className="text-muted-foreground mt-2 text-center text-xs">
