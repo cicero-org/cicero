@@ -48,12 +48,9 @@ export function LandingView() {
               Prove it.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
+          <div>
             <Button asChild size="lg">
               <Link href="/login">Sign in with Google</Link>
-            </Button>
-            <Button asChild variant="link" size="lg">
-              <a href="#how-it-works">See how it works</a>
             </Button>
           </div>
         </div>
