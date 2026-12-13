@@ -225,42 +225,53 @@ export function PlayerView({ player }: { player: Player }) {
                   </ChartContainer>
                 </ResponsiveContainer>
               </div>
-              <div className="border-border mt-3 flex flex-col gap-2 border-t pt-3">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="bg-chart-1 inline-block h-0.5 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span className="text-body text-muted-foreground">
-                    Pulse Rating
-                  </span>
+              <div className="border-border mt-3 grid gap-4 border-t pt-3 md:grid-cols-2 md:gap-6">
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="bg-chart-1 inline-block h-0.5 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="text-body text-muted-foreground">
+                      Pulse Rating
+                    </span>
+                  </div>
+                  {seriesDelta != null ? (
+                    <p className="text-body text-foreground">
+                      {seriesDelta >= 0 ? 'PR up' : 'PR down'} by{' '}
+                      <span className="num">
+                        {Math.abs(seriesDelta).toFixed(1)}%
+                      </span>{' '}
+                      vs last-{series.length} avg
+                    </p>
+                  ) : (
+                    <p className="text-body text-muted-foreground">
+                      Need another PR quote before a trend % is meaningful.
+                    </p>
+                  )}
+                  {pr != null && seriesAvg != null ? (
+                    <p className="text-body text-muted-foreground">
+                      Latest{' '}
+                      <span className="num text-foreground">
+                        {pr.toFixed(1)}
+                      </span>
+                      {' · '}
+                      last-{series.length} avg{' '}
+                      <span className="num text-foreground">
+                        {seriesAvg.toFixed(1)}
+                      </span>
+                    </p>
+                  ) : null}
                 </div>
-                {seriesDelta != null ? (
-                  <p className="text-body text-foreground">
-                    {seriesDelta >= 0 ? 'PR up' : 'PR down'} by{' '}
-                    <span className="num">
-                      {Math.abs(seriesDelta).toFixed(1)}%
-                    </span>{' '}
-                    vs last-{series.length} avg
+                <aside aria-label="Sentiment" className="md:text-right">
+                  <span className="eyebrow text-muted-foreground">
+                    Sentiment
+                  </span>
+                  <p className="text-body text-muted-foreground mt-2 md:ml-auto md:max-w-[36ch]">
+                    Online reputation brief for this player will land here —
+                    coming soon.
                   </p>
-                ) : (
-                  <p className="text-body text-muted-foreground">
-                    Need another PR quote before a trend % is meaningful.
-                  </p>
-                )}
-                {pr != null && seriesAvg != null ? (
-                  <p className="text-body text-muted-foreground">
-                    Latest{' '}
-                    <span className="num text-foreground">
-                      {pr.toFixed(1)}
-                    </span>
-                    {' · '}
-                    last-{series.length} avg{' '}
-                    <span className="num text-foreground">
-                      {seriesAvg.toFixed(1)}
-                    </span>
-                  </p>
-                ) : null}
+                </aside>
               </div>
             </>
           )}
@@ -308,12 +319,8 @@ export function PlayerView({ player }: { player: Player }) {
         </div>
       </section>
 
-      {/* Game log (8) + Sentiment (4) */}
-      <section
-        aria-label="Game log and sentiment"
-        className="page-grid items-start gap-y-8"
-      >
-        <div className="col-span-4 md:col-span-8 lg:col-span-8">
+      <section aria-label="Game log" className="page-grid">
+        <div className="col-span-4 md:col-span-8 lg:col-span-12">
           <span className="eyebrow text-muted-foreground">Game log</span>
           <h2 className="font-display text-heading text-foreground mt-1 italic">
             Last 10 games
@@ -353,18 +360,6 @@ export function PlayerView({ player }: { player: Player }) {
             </div>
           )}
         </div>
-
-        <aside className="col-span-4 md:col-span-8 lg:col-span-4">
-          <span className="eyebrow text-muted-foreground">Sentiment</span>
-          <h2 className="font-display text-heading text-foreground mt-1 italic">
-            Online reputation
-          </h2>
-          <p className="text-body text-muted-foreground mt-3 max-w-[36ch]">
-            Sentiment feeds Pulse Rating. A readable breakdown for this player
-            is not wired up yet.
-          </p>
-          <p className="text-muted-foreground mt-4 text-sm">Coming soon</p>
-        </aside>
       </section>
     </div>
   );
