@@ -35,7 +35,7 @@ export default async function RootLayout({
       >
         <body className={bodyFontClassName}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <main className="container flex min-h-dvh w-full max-w-7xl flex-col items-center px-[max(1rem,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))] pt-16 pb-[max(2rem,env(safe-area-inset-bottom,0px))] lg:px-[max(2rem,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))]">
+            <main className="page flex min-h-dvh w-full flex-col">
               {children}
             </main>
             <Toaster />
