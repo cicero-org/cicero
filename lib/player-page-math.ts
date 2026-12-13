@@ -51,3 +51,19 @@ export function playerDisplayName(player: Player) {
 export function currentPr(series: PrPricePoint[]) {
   return getCurrentPrPrice(series)?.score ?? null;
 }
+
+export function didNotPlay(game: PlayerStats): boolean {
+  const comment = (game.comment ?? '').toUpperCase();
+  if (/\bDNP\b|\bDND\b|DID NOT PLAY|DID NOT DRESS/.test(comment)) {
+    return true;
+  }
+  const minutes = (game.min ?? '').trim();
+  const noMinutes = minutes === '' || minutes === '0' || minutes === '00:00';
+  return noMinutes && (game.points ?? 0) === 0 && (game.prScore === 0 || game.prScore == null);
+}
+
+export function formatGamePr(game: PlayerStats): string {
+  if (didNotPlay(game)) return 'DNP';
+  if (game.prScore == null) return '—';
+  return Number(game.prScore).toFixed(1);
+}

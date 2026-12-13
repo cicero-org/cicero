@@ -56,8 +56,28 @@ describe('crawler middleware', () => {
     expect(await locationOf('/api/users/complete-onboarding')).toBe(
       'https://cicero-coral.vercel.app/login',
     );
-    expect(await locationOf('/players/not-an-id')).toBe(
-      'https://cicero-coral.vercel.app/login',
+  });
+
+  it('lets unknown public URLs fall through so the designed 404 can render', async () => {
+    const unknown = await middleware(
+      new NextRequest('https://cicero-coral.vercel.app/this-page-does-not-exist'),
     );
+    expect(unknown.headers.get('location')).toBeNull();
+    expect(unknown.status).toBeLessThan(400);
+
+    const blogTopic = await middleware(
+      new NextRequest(
+        'https://cicero-coral.vercel.app/blog/welcome-to-prospect-portfolio',
+      ),
+    );
+    expect(blogTopic.headers.get('location')).toBeNull();
+  });
+
+  it('404s invalid player ids instead of sending them to login', async () => {
+    const response = await middleware(
+      new NextRequest('https://cicero-coral.vercel.app/players/not-an-id'),
+    );
+    expect(response.status).toBe(404);
+    expect(response.headers.get('location')).toBeNull();
   });
 });

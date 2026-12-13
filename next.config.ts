@@ -2,6 +2,9 @@ import withMDX from '@next/mdx';
 import { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  experimental: {
+    globalNotFound: true,
+  },
   eslint: {
     // Warning: This allows production builds to successfully complete even if
     // your project has ESLint errors.

@@ -26,6 +26,7 @@ import {
   currentPr,
   formatAvg,
   formatGameDate,
+  formatGamePr,
   lastGames,
   playerDisplayName,
   prChange7d,
@@ -41,20 +42,10 @@ const chartXAxisTick = {
   fontSize: 10,
 };
 
-const DESKTOP_STATS = [
-  { key: 'ppg', label: 'Points', fromAvg: true },
-  { key: 'apg', label: 'Assists', fromAvg: true },
-  { key: 'rpg', label: 'Rebounds', fromAvg: true },
-  { key: 'spg', label: 'Steals', fromAvg: false },
-  { key: 'bpg', label: 'Blocks', fromAvg: false },
-  { key: 'ts', label: 'TS %', fromAvg: false },
-] as const;
-
-const COMPACT_STATS = [
-  { key: 'ppg', label: 'Points', fromAvg: true },
-  { key: 'apg', label: 'Assists', fromAvg: true },
-  { key: 'rpg', label: 'Rebounds', fromAvg: true },
-  { key: 'ts', label: 'TS %', fromAvg: false },
+const AVERAGE_STATS = [
+  { key: 'ppg', label: 'Points' },
+  { key: 'apg', label: 'Assists' },
+  { key: 'rpg', label: 'Rebounds' },
 ] as const;
 
 export function PlayerView({ player }: { player: Player }) {
@@ -75,6 +66,11 @@ export function PlayerView({ player }: { player: Player }) {
     series.length > 0
       ? series.reduce((sum, point) => sum + point.score, 0) / series.length
       : null;
+  const averageTiles = AVERAGE_STATS.map((stat) => ({
+    key: stat.key,
+    label: stat.label,
+    value: formatAvg(player.averages?.[stat.key]),
+  })).filter((stat) => stat.value !== '—');
   const seriesDelta =
     series.length >= 2 && seriesAvg != null && seriesAvg !== 0 && pr != null
       ? ((pr - seriesAvg) / seriesAvg) * 100
@@ -281,46 +277,18 @@ export function PlayerView({ player }: { player: Player }) {
         </div>
       </section>
 
-      {/* Season averages — 6×2 on lg, 4×2 below */}
+      {averageTiles.length > 0 ? (
       <section aria-label="Season averages" className="page-grid gap-y-3">
         <div className="col-span-4 md:col-span-8 lg:col-span-12">
           <span className="eyebrow text-muted-foreground">Season averages</span>
         </div>
-        <div className="col-span-4 hidden grid-cols-6 gap-3 lg:col-span-12 lg:grid">
-          {DESKTOP_STATS.map((stat) => (
-            <StatTile
-              key={stat.key}
-              label={stat.label}
-              value={
-                stat.fromAvg
-                  ? formatAvg(
-                      player.averages?.[
-                        stat.key as 'ppg' | 'apg' | 'rpg'
-                      ],
-                    )
-                  : '—'
-              }
-            />
-          ))}
-        </div>
-        <div className="col-span-4 grid grid-cols-2 gap-3 md:col-span-8 md:grid-cols-4 lg:hidden">
-          {COMPACT_STATS.map((stat) => (
-            <StatTile
-              key={stat.key}
-              label={stat.label}
-              value={
-                stat.fromAvg
-                  ? formatAvg(
-                      player.averages?.[
-                        stat.key as 'ppg' | 'apg' | 'rpg'
-                      ],
-                    )
-                  : '—'
-              }
-            />
+        <div className="col-span-4 grid grid-cols-2 gap-3 md:col-span-8 md:grid-cols-3 lg:col-span-12 lg:grid-cols-3">
+          {averageTiles.map((stat) => (
+            <StatTile key={stat.key} label={stat.label} value={stat.value} />
           ))}
         </div>
       </section>
+      ) : null}
 
       <section aria-label="Game log" className="page-grid">
         <div className="col-span-4 md:col-span-8 lg:col-span-12">
@@ -369,7 +337,7 @@ export function PlayerView({ player }: { player: Player }) {
 }
 
 function PrNumber({ value }: { value: number | null }) {
-  const [display, setDisplay] = useState(0);
+  const [display, setDisplay] = useState(value ?? 0);
 
   useEffect(() => {
     if (value != null) setDisplay(value);
@@ -428,7 +396,7 @@ function GameLogRow({ game }: { game: PlayerStats }) {
         {game.assists}
       </td>
       <td className="num text-foreground py-2.5 text-right">
-        {game.prScore != null ? Number(game.prScore).toFixed(1) : '—'}
+        {formatGamePr(game)}
       </td>
     </tr>
   );
