@@ -2,6 +2,9 @@ import { notFound } from 'next/navigation';
 import '../globals.css';
 import { ThemeProvider } from '@/components/theme/theme-provider';
 import { bodyFontClassName, fontVariables } from '@/lib/fonts';
+import { viewport } from '@/lib/viewport';
+
+export { viewport };
 
 export const dynamic = 'force-dynamic';
 

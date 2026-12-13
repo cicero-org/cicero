@@ -7,6 +7,9 @@ import { ViewTransitions } from 'next-view-transitions';
 import { bodyFontClassName, fontVariables, robotoFont } from '@/lib/fonts';
 import { Toaster } from '@/components/ui/toaster';
 import { auth } from '@/lib/auth';
+import { viewport } from '@/lib/viewport';
+
+export { viewport };
 
 export const metadata: Metadata = {
   title: 'Prospect Portfolio',
@@ -32,7 +35,7 @@ export default async function RootLayout({
       >
         <body className={bodyFontClassName}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <main className="container flex min-h-[100svh] w-full max-w-7xl flex-col items-center px-[1rem] pt-16 pb-8 lg:px-[2rem]">
+            <main className="container flex min-h-dvh w-full max-w-7xl flex-col items-center px-[max(1rem,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))] pt-16 pb-[max(2rem,env(safe-area-inset-bottom,0px))] lg:px-[max(2rem,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))]">
               {children}
             </main>
             <Toaster />

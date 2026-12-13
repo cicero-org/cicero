@@ -8,6 +8,9 @@ import { bodyFontClassName, fontVariables } from '@/lib/fonts';
 import QueryProvider from '@/components/providers/QueryProvider';
 import { Toaster } from '@/components/ui/sonner';
 import { auth } from '@/lib/auth';
+import { viewport } from '@/lib/viewport';
+
+export { viewport };
 
 export const metadata: Metadata = {
   title: 'Cicero - Development',
@@ -29,7 +32,7 @@ export default async function RootLayout({
       <body className={bodyFontClassName}>
         <QueryProvider>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <main className="page flex min-h-screen w-full flex-col">
+            <main className="page flex min-h-dvh w-full flex-col">
               <Nav />
               {children}
             </main>

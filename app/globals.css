@@ -115,17 +115,23 @@
   }
 }
 
-/* Signed-in pages. Padding is inside the max width, so a 1440px frame has 32px margins. */
+/* Signed-in pages. Padding is inside the max width, so a 1440px frame has 32px margins.
+   Inline padding never drops below the device safe-area insets (notch / home indicator sides). */
 @utility page {
   width: 100%;
   max-width: 1440px;
   margin-inline: auto;
-  padding-inline: 16px;
+  --page-inline-start: max(16px, env(safe-area-inset-left, 0px));
+  --page-inline-end: max(16px, env(safe-area-inset-right, 0px));
+  padding-inline: var(--page-inline-start) var(--page-inline-end);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   @media (width >= 48rem) {
-    padding-inline: 24px;
+    --page-inline-start: max(24px, env(safe-area-inset-left, 0px));
+    --page-inline-end: max(24px, env(safe-area-inset-right, 0px));
   }
   @media (width >= 64rem) {
-    padding-inline: 32px;
+    --page-inline-start: max(32px, env(safe-area-inset-left, 0px));
+    --page-inline-end: max(32px, env(safe-area-inset-right, 0px));
   }
 }
 
