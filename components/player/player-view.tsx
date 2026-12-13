@@ -69,7 +69,7 @@ export function PlayerView({ player }: { player: Player }) {
     <div className="flex flex-col gap-8 py-6 md:gap-10 md:py-8 lg:gap-12 lg:py-10">
       {/* Header — 12 / 8 / 4 */}
       <section aria-label="Player header" className="page-grid">
-        <div className="border-border col-span-4 flex flex-wrap items-center justify-between gap-4 border-b pb-5 md:col-span-8 lg:col-span-12">
+        <div className="border-border col-span-4 flex flex-col gap-4 border-b pb-5 md:col-span-8 md:flex-row md:items-center md:justify-between lg:col-span-12">
           <div className="flex min-w-0 items-center gap-4">
             <div className="border-border-strong relative size-16 shrink-0 overflow-hidden rounded-full border md:size-20">
               {player.picture ? (
@@ -99,7 +99,11 @@ export function PlayerView({ player }: { player: Player }) {
               </p>
             </div>
           </div>
-          <ComingSoonButton variant="secondary" size="lg">
+          <ComingSoonButton
+            variant="secondary"
+            size="lg"
+            className="w-full md:w-auto"
+          >
             Watch
           </ComingSoonButton>
         </div>
