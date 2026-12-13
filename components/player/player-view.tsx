@@ -332,7 +332,7 @@ function PrNumber({ value }: { value: number | null }) {
 
   if (value == null) {
     return (
-      <span className="num text-foreground text-6xl leading-none md:text-7xl">
+      <span className="num text-foreground text-6xl leading-none md:text-5xl">
         —
       </span>
     );
@@ -340,7 +340,7 @@ function PrNumber({ value }: { value: number | null }) {
 
   return (
     <NumberFlow
-      className="num text-foreground text-6xl leading-none md:text-7xl"
+      className="num text-foreground text-6xl leading-none md:text-5xl"
       plugins={[continuous]}
       value={display}
       format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}
