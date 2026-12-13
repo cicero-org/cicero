@@ -113,8 +113,7 @@ export function LandingView({ sample }: { sample: LandingSamplePlayer | null }) 
             How Pulse Rating works today
           </h2>
           <p className="text-body text-muted-foreground mt-3 max-w-[36ch]">
-            A short guide to live stats and ratings — and what&apos;s on the
-            way.
+            A short guide to live stats and ratings and what&apos;s on the way.
           </p>
           <Button asChild variant="link" className="mt-3 px-0">
             <Link href="/learn">Read Learn</Link>
