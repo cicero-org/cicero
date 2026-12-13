@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import type { Route } from 'next';
 import { Button } from '@/components/ui/button';
+import {
+  LandingSampleChart,
+  type LandingChartPoint,
+} from '@/components/landing/landing-sample-chart';
 
 const STEPS = [
   {
@@ -26,7 +30,7 @@ export type LandingSamplePlayer = {
   team: string;
   pr: number;
   change: number;
-  sparkline: number[];
+  series: LandingChartPoint[];
 };
 
 export function LandingView({ sample }: { sample: LandingSamplePlayer | null }) {
@@ -109,7 +113,8 @@ export function LandingView({ sample }: { sample: LandingSamplePlayer | null }) 
             How Pulse Rating works today
           </h2>
           <p className="text-body text-muted-foreground mt-3 max-w-[36ch]">
-            A short guide to live stats and ratings — and what is still coming.
+            A short guide to live stats and ratings — and what&apos;s on the
+            way.
           </p>
           <Button asChild variant="link" className="mt-3 px-0">
             <Link href="/learn">Read Learn</Link>
@@ -139,15 +144,14 @@ function SamplePrPreview({ sample }: { sample: LandingSamplePlayer | null }) {
   const changeLabel = `${up ? '+' : ''}${sample.change.toFixed(1)}%`;
 
   return (
-    <Link
-      href={href}
-      className="border-border bg-card flex h-full flex-col gap-5 rounded-xl border p-5 no-underline md:p-6"
-    >
+    <div className="border-border bg-card flex h-full flex-col gap-4 rounded-xl border p-5 md:p-6">
       <div className="flex items-start justify-between gap-4">
         <div>
           <span className="eyebrow text-muted-foreground">Live rating</span>
           <p className="font-display text-heading text-foreground mt-2">
-            {sample.name}
+            <Link href={href} className="hover:text-brand-text underline-offset-4 hover:underline">
+              {sample.name}
+            </Link>
           </p>
           <p className="text-body text-muted-foreground mt-0.5">{sample.team}</p>
         </div>
@@ -163,70 +167,9 @@ function SamplePrPreview({ sample }: { sample: LandingSamplePlayer | null }) {
         </div>
       </div>
 
-      <div
-        className="border-border bg-muted/40 relative min-h-[140px] flex-1 overflow-hidden rounded-md border"
-        role="img"
-        aria-label={`${sample.name} Pulse Rating sparkline`}
-      >
-        <LandingSparkline values={sample.sparkline} trend={sample.change} />
-        <div className="border-border absolute inset-x-0 bottom-0 flex justify-between border-t px-3 py-1.5">
-          <span className="eyebrow text-muted-foreground">Recent</span>
-          <span className="eyebrow text-muted-foreground">Open player</span>
-        </div>
+      <div className="min-h-[180px] flex-1">
+        <LandingSampleChart data={sample.series} />
       </div>
-    </Link>
-  );
-}
-
-function LandingSparkline({
-  values,
-  trend,
-}: {
-  values: number[];
-  trend: number;
-}) {
-  if (values.length < 2) {
-    return (
-      <p className="text-body text-muted-foreground flex h-full items-center justify-center px-4 text-center text-sm">
-        Rating history appears as more games land.
-      </p>
-    );
-  }
-
-  const width = 320;
-  const height = 140;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min || 1;
-  const d = values
-    .map((v, i) => {
-      const x = (i / (values.length - 1)) * width;
-      const y = height - 18 - ((v - min) / span) * (height - 36);
-      return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  const stroke =
-    trend > 0.0001
-      ? 'var(--up)'
-      : trend < -0.0001
-        ? 'var(--down)'
-        : 'var(--chart-1)';
-
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      className="absolute inset-0 size-full"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <path
-        d={d}
-        fill="none"
-        stroke={stroke}
-        strokeWidth="2"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
+    </div>
   );
 }
