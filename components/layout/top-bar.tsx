@@ -59,6 +59,14 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** Landing already has an Explore CTA in the hero — omit it from the top nav there. */
+function siteLinksForPath(pathname: string): readonly NavLink[] {
+  if (pathname === '/') {
+    return SITE_LINKS.filter((link) => link.href !== '/explore');
+  }
+  return SITE_LINKS;
+}
+
 function avatarInitial(username: string | null, displayName: string | null) {
   const source = username?.trim() || displayName?.trim() || '';
   return source.slice(0, 1).toUpperCase() || '?';
@@ -77,7 +85,9 @@ export function TopBar({
     ? Math.max(0, Math.trunc(unreadCount))
     : 0;
   const profileHref = username ? `/users/${username}` : null;
-  const desktopLinks: readonly NavLink[] = signedIn ? APP_LINKS : SITE_LINKS;
+  const desktopLinks: readonly NavLink[] = signedIn
+    ? APP_LINKS
+    : siteLinksForPath(pathname);
   const homeHref = signedIn ? '/dashboard' : '/';
   const signInActive = isCurrent(pathname, '/login');
 
@@ -198,7 +208,9 @@ function NavMenu({
   onLogOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const primaryLinks: readonly NavLink[] = signedIn ? APP_LINKS : SITE_LINKS;
+  const primaryLinks: readonly NavLink[] = signedIn
+    ? APP_LINKS
+    : siteLinksForPath(pathname);
   const triggerLabel = open
     ? 'Close navigation menu'
     : signedIn && unread > 0
