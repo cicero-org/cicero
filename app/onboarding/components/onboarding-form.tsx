@@ -138,6 +138,7 @@ export default function OnboardingForm({
     const checkUsernameAvailability = async (usernameToTest: string) => {
       if (usernameToTest.length < 3) {
         setIsUsernameAvailable('null');
+        form.clearErrors('username');
         return;
       }
       const regex = /^[a-zA-Z0-9]+$/;
@@ -167,8 +168,11 @@ export default function OnboardingForm({
           );
         }
         const data = await response.json();
-        setIsUsernameAvailable(data.isAvailable ? 'true' : 'false');
-        if (!data.isAvailable) {
+        if (data.isAvailable) {
+          setIsUsernameAvailable('true');
+          form.clearErrors('username');
+        } else {
+          setIsUsernameAvailable('false');
           form.setError('username', {
             type: 'manual',
             message: 'This username is already taken.',
@@ -189,6 +193,7 @@ export default function OnboardingForm({
       checkUsernameAvailability(debouncedUsername);
     } else {
       setIsUsernameAvailable('null');
+      form.clearErrors('username');
     }
     return () => controller.abort();
   }, [debouncedUsername, form]);
@@ -239,6 +244,8 @@ export default function OnboardingForm({
 
   const handleUsernameChange = (value: string) => {
     setUsernameForCheck(value);
+    // Drop stale errors immediately so chip + message stay in sync while we re-check.
+    form.clearErrors('username');
     if (value.length >= 3) {
       setIsUsernameAvailable('loading');
     } else {

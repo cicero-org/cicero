@@ -63,7 +63,7 @@ export function StepOne({
           name="username"
           render={({ field }) => (
             <FormItem>
-              <div className="flex w-full items-center gap-1">
+              <div className="flex w-full items-center gap-2">
                 <FormLabel htmlFor="username">Username</FormLabel>
                 <AvailabilityBadge availability={isUsernameAvailable} />
               </div>
@@ -78,7 +78,10 @@ export function StepOne({
                   }}
                 />
               </FormControl>
-              <FormMessage />
+              {/* Reserved line so error text does not shove the Next row. */}
+              <div className="min-h-5">
+                <FormMessage />
+              </div>
             </FormItem>
           )}
         />
