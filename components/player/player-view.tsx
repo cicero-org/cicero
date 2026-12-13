@@ -1,6 +1,8 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
+import NumberFlow, { continuous } from '@number-flow/react';
 import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import {
   CartesianGrid,
@@ -117,19 +119,20 @@ export function PlayerView({ player }: { player: Player }) {
         <div className="border-border bg-card col-span-4 flex flex-col gap-5 rounded-xl border p-5 md:col-span-8 md:p-6 lg:col-span-4">
           <div>
             <span className="eyebrow text-muted-foreground">Pulse Rating</span>
-            <p className="num text-foreground mt-2 text-4xl leading-none md:text-5xl">
-              {pr != null ? pr.toFixed(1) : '—'}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="eyebrow text-muted-foreground">7-day</span>
-              {change != null ? (
-                <ChangePill value={change} />
-              ) : (
-                <span className="text-muted-foreground text-sm">—</span>
-              )}
+            {/* Number + 7-day change share one row so the PR isn’t stranded alone. */}
+            <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-2">
+              <PrNumber value={pr} />
+              <div className="flex flex-col gap-1 pb-1">
+                <span className="eyebrow text-muted-foreground">7-day</span>
+                {change != null ? (
+                  <ChangePill value={change} />
+                ) : (
+                  <span className="text-muted-foreground text-sm">—</span>
+                )}
+              </div>
             </div>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="mt-auto flex flex-col gap-2">
             <ComingSoonButton size="lg" className="w-full">
               Buy <ArrowUpIcon className="size-4" aria-hidden="true" />
             </ComingSoonButton>
@@ -304,6 +307,31 @@ export function PlayerView({ player }: { player: Player }) {
         </aside>
       </section>
     </div>
+  );
+}
+
+function PrNumber({ value }: { value: number | null }) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    if (value != null) setDisplay(value);
+  }, [value]);
+
+  if (value == null) {
+    return (
+      <span className="num text-foreground text-4xl leading-none md:text-5xl">
+        —
+      </span>
+    );
+  }
+
+  return (
+    <NumberFlow
+      className="num text-foreground text-4xl leading-none md:text-5xl"
+      plugins={[continuous]}
+      value={display}
+      format={{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}
+    />
   );
 }
 
