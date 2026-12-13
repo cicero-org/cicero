@@ -225,14 +225,14 @@ export function PlayerView({ player }: { player: Player }) {
                   </ChartContainer>
                 </ResponsiveContainer>
               </div>
-              <div className="border-border mt-3 grid gap-4 border-t pt-3 md:grid-cols-2 md:gap-6">
+              <div className="border-border mt-3 grid items-start gap-4 border-t pt-3 md:grid-cols-2 md:gap-6">
                 <div className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex h-4 items-center gap-2">
                     <span
                       className="bg-chart-1 inline-block h-0.5 w-4 shrink-0"
                       aria-hidden="true"
                     />
-                    <span className="text-body text-muted-foreground">
+                    <span className="eyebrow text-muted-foreground">
                       Pulse Rating
                     </span>
                   </div>
@@ -264,9 +264,11 @@ export function PlayerView({ player }: { player: Player }) {
                   ) : null}
                 </div>
                 <aside aria-label="Sentiment" className="md:text-right">
-                  <span className="eyebrow text-muted-foreground">
-                    Sentiment
-                  </span>
+                  <div className="flex h-4 items-center md:justify-end">
+                    <span className="eyebrow text-muted-foreground">
+                      Sentiment
+                    </span>
+                  </div>
                   <p className="text-body text-muted-foreground mt-2 md:ml-auto md:max-w-[36ch]">
                     Online reputation brief for this player will land here —
                     coming soon.
