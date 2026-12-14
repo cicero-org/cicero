@@ -15,6 +15,7 @@ import {
   chartAxisTick,
   type ChartConfig,
 } from '@/components/ui/chart';
+import { toPrChartPoint } from '@/lib/player-page-math';
 
 const chartConfig = {
   score: { label: 'PR', color: 'var(--chart-1)' },
@@ -25,10 +26,8 @@ const chartXAxisTick = {
   fontSize: 10,
 };
 
-export type LandingChartPoint = {
-  label: string;
-  score: number;
-};
+/** Same payload as the player PR chart so the shared tooltip can show box score. */
+export type LandingChartPoint = ReturnType<typeof toPrChartPoint>;
 
 export function LandingSampleChart({
   data,
