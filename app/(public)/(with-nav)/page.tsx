@@ -5,7 +5,7 @@ import {
   pickDailyFeatured,
   playersByJerseySales,
 } from '@/lib/landing-sample';
-import { prChange7d } from '@/lib/player-page-math';
+import { prChange7d, toPrChartPoint } from '@/lib/player-page-math';
 
 export default async function Home() {
   const { players } = await fetchExploreData();
@@ -25,10 +25,7 @@ export default async function Home() {
               team: featured.team,
               pr: featured.pr,
               change,
-              series: series.map((point) => ({
-                label: point.label,
-                score: point.score,
-              })),
+              series: series.map((point, index) => toPrChartPoint(point, index)),
             }
           : null
       }
