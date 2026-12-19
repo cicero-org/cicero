@@ -47,9 +47,9 @@ const POSITIONS: { value: PositionFilter; label: string }[] = [
 
 const PR_RANGES: { value: PrRangeFilter; label: string }[] = [
   { value: 'all', label: 'All PR' },
-  { value: 'under-50', label: '< 50' },
-  { value: '50-75', label: '50–75' },
-  { value: '75-plus', label: '75+' },
+  { value: 'under-5', label: '< 5' },
+  { value: '5-10', label: '5–10' },
+  { value: '10-plus', label: '10+' },
 ];
 
 const DEFAULT_TABLE_LIMIT = 23;
