@@ -17,12 +17,12 @@ const SAMPLE: ExplorePlayer[] = [
     team: 'LAL',
     position: 'Guard',
     positionGroup: 'G',
-    pr: 88.5,
+    pr: 18.5,
     change7d: 5.4,
     ppg: 31.2,
     rpg: 8.8,
     apg: 9.1,
-    sparkline: [80, 82, 85, 88.5],
+    sparkline: [16, 17, 17.8, 18.5],
   },
   {
     id: 2,
@@ -31,12 +31,12 @@ const SAMPLE: ExplorePlayer[] = [
     team: 'ORL',
     position: 'Forward',
     positionGroup: 'F',
-    pr: 64.0,
+    pr: 9.0,
     change7d: -3.2,
     ppg: 25.6,
     rpg: 7.1,
     apg: 5.0,
-    sparkline: [67, 66, 65, 64],
+    sparkline: [10, 9.5, 9.2, 9.0],
   },
   {
     id: 3,
@@ -45,12 +45,12 @@ const SAMPLE: ExplorePlayer[] = [
     team: 'UTA',
     position: 'Center',
     positionGroup: 'C',
-    pr: 42.0,
+    pr: 4.5,
     change7d: 1.8,
     ppg: 11.4,
     rpg: 11.8,
     apg: 1.5,
-    sparkline: [40, 41, 42],
+    sparkline: [4.0, 4.2, 4.5],
   },
 ];
 
@@ -79,7 +79,7 @@ describe('filterExplorePlayers', () => {
         query: '',
         position: 'F',
         team: 'ALL',
-        prRange: '50-75',
+        prRange: '5-10',
       }).map((p) => p.id),
     ).toEqual([2]);
 
@@ -88,9 +88,50 @@ describe('filterExplorePlayers', () => {
         query: '',
         position: 'ALL',
         team: 'UTA',
-        prRange: 'under-50',
+        prRange: 'under-5',
       }).map((p) => p.id),
     ).toEqual([3]);
+
+    expect(
+      filterExplorePlayers(SAMPLE, {
+        query: '',
+        position: 'ALL',
+        team: 'ALL',
+        prRange: '10-plus',
+      }).map((p) => p.id),
+    ).toEqual([1]);
+  });
+
+  it('keeps PR range boundaries mutually exclusive', () => {
+    const boundary: ExplorePlayer[] = [
+      { ...SAMPLE[0], id: 9, pr: 0 },
+      { ...SAMPLE[0], id: 10, pr: 5.0 },
+      { ...SAMPLE[0], id: 11, pr: 10.0 },
+    ];
+    expect(
+      filterExplorePlayers(boundary, {
+        query: '',
+        position: 'ALL',
+        team: 'ALL',
+        prRange: 'under-5',
+      }),
+    ).toEqual([]);
+    expect(
+      filterExplorePlayers(boundary, {
+        query: '',
+        position: 'ALL',
+        team: 'ALL',
+        prRange: '5-10',
+      }).map((p) => p.id),
+    ).toEqual([10]);
+    expect(
+      filterExplorePlayers(boundary, {
+        query: '',
+        position: 'ALL',
+        team: 'ALL',
+        prRange: '10-plus',
+      }).map((p) => p.id),
+    ).toEqual([11]);
   });
 });
 
@@ -113,8 +154,8 @@ describe('deriveExploreBuckets', () => {
     const { trendingUp, falling, underrated } = deriveExploreBuckets(SAMPLE, 2);
     expect(trendingUp[0].id).toBe(1);
     expect(falling[0].id).toBe(2);
-    // Paolo (37.7 PRA / 64 PR = 0.589) vs Walker (24.7 PRA / 42 PR = 0.588); Luka (88.5 PR) excluded by PR < 65
-    expect(underrated.map((p) => p.id)).toEqual([2, 3]);
+    // Walker (24.7 PRA / 4.5 PR = 5.49) vs Paolo (37.7 PRA / 9.0 PR = 4.19); Luka (18.5 PR) excluded by PR < 12
+    expect(underrated.map((p) => p.id)).toEqual([3, 2]);
   });
 
   it('keeps Rising this week to positive movers only', () => {
@@ -126,7 +167,7 @@ describe('deriveExploreBuckets', () => {
         name: 'Flat Line',
         shortName: 'F. Line',
         change7d: 0,
-        pr: 90,
+        pr: 19,
       },
     ];
     const { trendingUp, falling } = deriveExploreBuckets(mixed, 10);
@@ -147,7 +188,7 @@ describe('explore category helpers', () => {
     expect(getCategoryPlayers(SAMPLE, 'trending-up', 2)[0].id).toBe(1);
     expect(getCategoryPlayers(SAMPLE, 'falling', 2)[0].id).toBe(2);
     expect(getCategoryPlayers(SAMPLE, 'underrated', 2).map((p) => p.id)).toEqual(
-      [2, 3],
+      [3, 2],
     );
   });
 });

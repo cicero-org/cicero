@@ -1,8 +1,11 @@
 export type PositionFilter = 'ALL' | 'G' | 'F' | 'C';
-export type PrRangeFilter = 'all' | 'under-50' | '50-75' | '75-plus';
+export type PrRangeFilter = 'all' | 'under-5' | '5-10' | '10-plus';
 export type ExploreSortKey = 'pr' | 'change7d' | 'ppg' | 'name';
 export type SortDirection = 'asc' | 'desc';
 export type ExploreCategory = 'trending-up' | 'falling' | 'underrated';
+
+export const UNDERRATED_MIN_PRA = 20;
+export const UNDERRATED_MAX_PR = 12;
 
 export const EXPLORE_CATEGORY_META: Record<
   ExploreCategory,
@@ -34,8 +37,7 @@ export const EXPLORE_CATEGORY_META: Record<
     title: 'High output, lower PR',
     rationale:
       'Prospects producing heavy box-score stats whose Pulse Rating has not caught up yet. On-court output is ahead of the score.',
-    criteria:
-      'Prioritizes prospects with 20+ PRA (PPG + RPG + APG) and PR under 65, ranked by PRA ÷ PR.',
+    criteria: `Prioritizes prospects with ${UNDERRATED_MIN_PRA}+ PRA (PPG + RPG + APG) and PR under ${UNDERRATED_MAX_PR}, ranked by PRA ÷ PR.`,
   },
 };
 
@@ -102,11 +104,13 @@ export function filterExplorePlayers(
       return false;
     }
 
-    if (filters.prRange === 'under-50' && player.pr >= 50) return false;
-    if (filters.prRange === '50-75' && (player.pr < 50 || player.pr > 75)) {
+    if (filters.prRange === 'under-5' && (player.pr <= 0 || player.pr >= 5)) {
       return false;
     }
-    if (filters.prRange === '75-plus' && player.pr < 75) return false;
+    if (filters.prRange === '5-10' && (player.pr < 5 || player.pr >= 10)) {
+      return false;
+    }
+    if (filters.prRange === '10-plus' && player.pr < 10) return false;
 
     return true;
   });
@@ -155,7 +159,10 @@ export function deriveExploreBuckets(
     compositeOutput(a) / Math.max(a.pr, 1);
 
   const strictUnderrated = withScores
-    .filter((p) => compositeOutput(p) >= 20 && p.pr < 65)
+    .filter(
+      (p) =>
+        compositeOutput(p) >= UNDERRATED_MIN_PRA && p.pr < UNDERRATED_MAX_PR,
+    )
     .sort(byValueGap);
 
   const underrated =
