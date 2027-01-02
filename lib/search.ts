@@ -4,9 +4,16 @@ import { players } from '@/server/db/schema/players';
 import { users } from '@/server/db/schema/users';
 import { sql } from 'drizzle-orm';
 
+export const SEARCH_QUERY_MAX_LENGTH = 100;
+export const SEARCH_LIMIT_MAX = 50;
+
 export const searchParamsSchema = z.object({
-  query: z.string().trim().min(1, 'query is required'),
-  limit: z.number().int().min(1).max(50).optional(),
+  query: z
+    .string()
+    .trim()
+    .min(1, 'query is required')
+    .max(SEARCH_QUERY_MAX_LENGTH),
+  limit: z.number().int().min(1).max(SEARCH_LIMIT_MAX).optional(),
 });
 
 export type SearchParams = z.infer<typeof searchParamsSchema>;
