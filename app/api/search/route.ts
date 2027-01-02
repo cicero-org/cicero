@@ -1,15 +1,21 @@
-import { search } from '@/lib/search';
+import { search, searchParamsSchema } from '@/lib/search';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
-  const query = searchParams.get('q') ?? '';
-  const limit = searchParams.get('limit')
-    ? Number(searchParams.get('limit'))
-    : undefined;
+  const limitParam = searchParams.get('limit');
+  const parsed = searchParamsSchema.safeParse({
+    query: searchParams.get('q') ?? '',
+    limit:
+      limitParam === null || limitParam === '' ? undefined : Number(limitParam),
+  });
+
+  if (!parsed.success) {
+    return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
+  }
 
   try {
-    const results = await search({ query, limit });
+    const results = await search(parsed.data);
     return NextResponse.json(results);
   } catch (err) {
     console.error(err);
